@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: "Poppins", sans-serif;
+            background: #f5f7fb;
+            color: #172033;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+            min-height: 82px;
+            padding: 16px 5%;
+            background: #ffffff;
+            box-shadow: 0 4px 20px rgba(23, 32, 51, 0.08);
+        }
+
+        .logo {
+            color: #172033;
+            font-size: 24px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: crimson;
+        }
+
+        .subjects {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .subject-button {
+            border: 0;
+            border-radius: 8px;
+            padding: 10px 16px;
+            background: transparent;
+            color: #172033;
+            font: inherit;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .subject-button:hover {
+            background: #fff1f4;
+            color: crimson;
+        }
+
+        .subject-button.active {
+            background: crimson;
+            color: #ffffff;
+        }
+
+        .topic-slider {
+            overflow-x: auto;
+            width: 100%;
+            border-top: 1px solid #eceff4;
+            border-bottom: 1px solid #eceff4;
+            background: #ffffff;
+            cursor: grab;
+            scrollbar-width: thin;
+            scrollbar-color: #d9dde5 transparent;
+        }
+
+        .topic-slider.dragging {
+            cursor: grabbing;
+            user-select: none;
+        }
+
+        .topic-track {
+            display: flex;
+            width: max-content;
+        }
+
+        .topic-link {
+            display: flex;
+            align-items: center;
+            height: 52px;
+            border-right: 1px solid #eceff4;
+            padding: 0 20px;
+            color: #4d5565;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            text-decoration: none;
+            transition: 0.25s ease;
+        }
+
+        .topic-link:hover,
+        .topic-link.active {
+            background: #fff1f4;
+            color: crimson;
+        }
+
+        main {
+            display: grid;
+            place-items: center;
+            min-height: calc(100vh - 134px);
+            padding: 48px 5%;
+        }
+
+        .note-card {
+            width: min(760px, 100%);
+            min-height: 360px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 48px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 12px 40px rgba(23, 32, 51, 0.12);
+        }
+
+        .note-card h1 {
+            margin-bottom: 18px;
+            color: #172033;
+            font-size: clamp(30px, 5vw, 44px);
+        }
+
+        .note-card p {
+            max-width: 620px;
+            color: #5e6675;
+            font-size: 17px;
+            line-height: 1.8;
+            white-space: pre-line;
+        }
+
+        .landmark-judgments {
+            margin-top: 26px;
+            border-top: 1px solid #eceff4;
+            padding-top: 18px;
+        }
+
+        .landmark-judgments h2 {
+            margin-bottom: 12px;
+            color: crimson;
+            font-size: 17px;
+        }
+
+        .judgment-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .judgment-item {
+            border-left: 3px solid crimson;
+            padding: 8px 12px;
+            background: #fff8f9;
+        }
+
+        .judgment-item strong {
+            display: block;
+            color: #172033;
+            font-size: 14px;
+        }
+
+        .judgment-item span {
+            display: block;
+            margin-top: 4px;
+            color: #5e6675;
+            font-size: 14px;
+            line-height: 1.55;
+        }
+
+        .judgment-empty {
+            color: #7a8090;
+            font-size: 14px;
+        }
+
+        .navigation-buttons {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            margin-top: 40px;
+        }
+
+        .navigation-buttons button {
+            min-width: 130px;
+            border: 2px solid crimson;
+            border-radius: 8px;
+            padding: 12px 22px;
+            background: #ffffff;
+            color: crimson;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.25s ease;
+        }
+
+        .navigation-buttons button:hover:not(:disabled) {
+            background: crimson;
+            color: #ffffff;
+        }
+
+        .navigation-buttons button:disabled {
+            border-color: #cbd0d8;
+            color: #9aa0aa;
+            cursor: not-allowed;
+        }
+
+        body {
+            background: #080d18;
+            color: #f1f5f9;
+        }
+
+        .navbar {
+            background: #111827;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+        }
+
+        .logo,
+        .subject-button {
+            color: #f1f5f9;
+        }
+
+        .logo span {
+            color: #fb7185;
+        }
+
+        .subject-button:hover,
+        .topic-link:hover,
+        .topic-link.active {
+            background: #3a1723;
+            color: #fda4af;
+        }
+
+        .subject-button.active {
+            background: #be123c;
+            color: #ffffff;
+        }
+
+        .topic-slider {
+            border-color: #293548;
+            background: #111827;
+            scrollbar-color: #64748b #111827;
+        }
+
+        .topic-link {
+            border-color: #293548;
+            color: #d1d9e6;
+        }
+
+        main {
+            background: #080d18;
+        }
+
+        .note-card {
+            background: #111827;
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .note-card h1 {
+            color: #f8fafc;
+        }
+
+        .note-card p,
+        .judgment-item span {
+            color: #d1d9e6;
+        }
+
+        .landmark-judgments {
+            border-color: #334155;
+        }
+
+        .landmark-judgments h2 {
+            color: #fda4af;
+        }
+
+        .judgment-item {
+            border-left-color: #fb7185;
+            background: #1b2636;
+        }
+
+        .judgment-item strong {
+            color: #f8fafc;
+        }
+
+        .judgment-empty {
+            color: #cbd5e1;
+        }
+
+        #osh-source {
+            margin-top: 20px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+
+        #osh-source a {
+            color: #fda4af;
+            text-decoration: underline;
+        }
+
+        .navigation-buttons button {
+            border-color: #fb7185;
+            background: #111827;
+            color: #fda4af;
+        }
+
+        .navigation-buttons button:hover:not(:disabled) {
+            background: #be123c;
+            color: #ffffff;
+        }
+
+        .navigation-buttons button:disabled {
+            border-color: #475569;
+            color: #94a3b8;
+        }
+
+        .subject-button:focus-visible,
+        .topic-link:focus-visible,
+        .navigation-buttons button:focus-visible,
+        .logo:focus-visible {
+            outline: 3px solid #fda4af;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 720px) {
+            .navbar {
+                align-items: flex-start;
+                flex-direction: column;
+                padding: 16px 20px;
+            }
+
+            .subjects {
+                width: 100%;
+                overflow-x: auto;
+            }
+
+            .subject-button {
+                white-space: nowrap;
+            }
+
+            main {
+                min-height: calc(100vh - 138px);
+                padding: 28px 20px;
+            }
+
+            .note-card {
+                min-height: 420px;
+                padding: 28px 24px;
+            }
+
+            .navigation-buttons button {
+                min-width: 110px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="navbar">
+        <a class="logo" href="./index.html">LegalNotes</a>
+        <nav class="subjects" aria-label="Subjects">
+            <button class="subject-button active" type="button" data-index="0">Hindu Marriage Act</button>
+            <button class="subject-button" type="button" data-index="1">OSH Code, 2020</button>
+            <button class="subject-button" type="button" data-index="2">JavaScript</button>
+            <button class="subject-button" type="button" data-index="3">React</button>
+        </nav>
+    </header>
+
+    <nav class="topic-slider" aria-label="Hindu Marriage Act sections and schedules">
+        <div class="topic-track"></div>
+    </nav>
+
+    <main>
+        <article class="note-card">
+            <div>
+                <h1 id="note-heading">Section 1 - Short title and extent</h1>
+                <p id="note-paragraph">
+                    (1) This Act may be called the Hindu Marriage Act, 1955.<br><br>
+                    (2) It extends to the whole of India except the State of Jammu and Kashmir and applies
+                    also to Hindus domiciled in the territories to which this Act extends who are outside the
+                    said territories.
+                </p>
+                <p id="osh-source" hidden>
+                    Reference: <a href="https://prsindia.org/files/bills_acts/bills_parliament/2020/Occupational%20Safety,%20Health%20And%20Working%20Conditions%20Code,%202020.pdf" target="_blank" rel="noopener noreferrer">Occupational Safety, Health and Working Conditions Code, 2020 (Bill as introduced)</a>.
+                    This text may differ from the enacted or currently amended law; verify the latest official version.
+                </p>
+                <section class="landmark-judgments" id="landmark-judgments">
+                    <h2>Landmark Judgments</h2>
+                    <div class="judgment-list" id="judgment-list"></div>
+                </section>
+            </div>
+            <div class="navigation-buttons">
+                <button id="previous-button" type="button" disabled>Previous</button>
+                <button id="next-button" type="button">Next</button>
+            </div>
+        </article>
+    </main>
+
+    <script src="./js/osh-code-data.js"></script>
+    <script>
+        const hinduMarriageTopics = [
+            ["Section 1 - Short title and extent", "(1) This Act may be called the Hindu Marriage Act, 1955.\n\n(2) It extends to the whole of India except the State of Jammu and Kashmir and applies also to Hindus domiciled in the territories to which this Act extends who are outside the said territories."],
+            ["Section 2 - Application of Act", "(1) This Act applies—\n(a) to any person who is a Hindu by religion in any of its forms or developments, including a Virashaiva, a Lingayat or a follower of the Brahma, Prarthana or Arya Samaj;\n(b) to any person who is a Buddhist, Jaina or Sikh by religion; and\n(c) to any other person domiciled in the territories to which this Act extends who is not a Muslim, Christian, Parsi or Jew by religion, unless it is proved that such person would not have been governed by the Hindu law or by any custom or usage as part of that law in respect of any of the matters dealt with in this Act.\n\nExplanation.—The following persons are Hindus, Buddhists, Jainas or Sikhs by religion, as the case may be:\n(a) any child, legitimate or illegitimate, both of whose parents are Hindus, Buddhists, Jainas or Sikhs by religion;\n(b) any child, legitimate or illegitimate, one of whose parents is a Hindu, Buddhist, Jaina or Sikh by religion and who is brought up as a member of that parent's tribe, community, group or family; and\n(c) any person who is a convert or reconvert to the Hindu, Buddhist, Jaina or Sikh religion.\n\n(2) Notwithstanding sub-section (1), nothing in this Act shall apply to the members of any Scheduled Tribe within the meaning of clause (25) of Article 366 of the Constitution unless the Central Government, by notification in the Official Gazette, otherwise directs.\n\n(3) The expression “Hindu” shall include a person who, though not a Hindu by religion, is nevertheless a person to whom this Act applies by virtue of this section."],
+            ["Section 3 - Definitions", "In this Act, unless the context otherwise requires—\n(a) “custom” and “usage” signify any rule which, having been continuously and uniformly observed for a long time, has obtained the force of law among Hindus in any local area, tribe, community, group or family:\nProvided that the rule is certain and not unreasonable or opposed to public policy; and provided further that, in the case of a rule applicable only to a family, it has not been discontinued by the family;\n\n(b) “District Court” means, in any area for which there is a City Civil Court, that Court and, in any other area, the principal Civil Court of original jurisdiction, and includes any other Civil Court specified by the State Government as having jurisdiction;\n\n(c) “full blood” and “half blood” mean descent from a common ancestor by the same wife or by different wives respectively;\n(d) “uterine blood” means descent from a common ancestress but by different husbands;\n(e) “prescribed” means prescribed by rules made under this Act;\n(f) “sapinda relationship” and “sapindas” have the statutory meanings given in this section; and\n(g) “degrees of prohibited relationship” means the relationships described in clauses (i) to (iv) of this section, including lineal relationships, relationships through marriage, specified uncle/aunt relationships, and brother/sister relationships.\n\nExplanation.—Relationship includes relationship by half or uterine blood as well as full blood, illegitimate relationship as well as legitimate relationship, and relationship by adoption as well as by blood."],
+            ["Section 4 - Overriding effect of Act", "Save as otherwise expressly provided in this Act—\n(a) any text, rule or interpretation of Hindu law or any custom or usage as part of that law in force immediately before the commencement of this Act shall cease to have effect with respect to any matter for which provision is made in this Act; and\n(b) any other law in force immediately before the commencement of this Act shall cease to have effect in so far as it is inconsistent with any of the provisions contained in this Act."],
+            ["Section 5 - Conditions for a Hindu marriage", "A marriage may be solemnized between two Hindus if the following conditions are fulfilled:\n(i) neither party has a spouse living at the time of the marriage;\n(ii) at the time of the marriage, neither party—\n(a) is incapable of giving a valid consent because of unsoundness of mind; or\n(b) though capable of giving a valid consent, is suffering from a mental disorder of such kind or to such extent as to be unfit for marriage and the procreation of children; or\n(c) has been subject to recurrent attacks of insanity or epilepsy;\n(iii) the bridegroom has completed the age of twenty-one years and the bride has completed the age of eighteen years;\n(iv) the parties are not within degrees of prohibited relationship unless a custom or usage governing each permits marriage between them; and\n(v) the parties are not sapindas of each other unless a custom or usage governing each permits marriage between them."],
+            ["Section 6 - [Repealed]", "Section 6 has been repealed. The repealed provision related to guardianship in marriage."],
+            ["Section 7 - Ceremonies for a Hindu marriage", "(1) A Hindu marriage may be solemnized in accordance with the customary rites and ceremonies of either party thereto.\n\n(2) Where such rites and ceremonies include Saptapadi—that is, the taking of seven steps by the bridegroom and the bride jointly before the sacred fire—the marriage becomes complete and binding when the seventh step is taken."],
+            ["Section 8 - Registration of Hindu marriages", "(1) For facilitating proof of Hindu marriages, the State Government may make rules providing that the parties to a marriage may have the particulars relating to the marriage entered in a Hindu Marriage Register kept for the purpose.\n\n(2) The State Government may make registration compulsory in the State or in any part of it, in all cases or specified cases.\n\n(3) The State Government may make rules regarding inspection of the register, certified extracts, fees and the evidentiary value of entries and extracts.\n\n(4) The Hindu Marriage Register shall be open to inspection at all reasonable times and certified extracts shall be admissible as evidence.\n\n(5) Omission to make an entry shall not affect the validity of a Hindu marriage."],
+            ["Section 9 - Restitution of conjugal rights", "When either the husband or the wife has, without reasonable excuse, withdrawn from the society of the other, the aggrieved party may apply by petition to the District Court for restitution of conjugal rights.\n\nThe District Court, on being satisfied of the truth of the petition and that no legal ground exists why the application should not be granted, may decree restitution of conjugal rights accordingly.\n\nExplanation.—Where the issue is whether there was reasonable excuse for withdrawal, the burden of proving reasonable excuse lies on the person who withdrew from the society."],
+            ["Section 10 - Judicial separation", "(1) Either party to a marriage, whether solemnized before or after the commencement of this Act, may present a petition for a decree of judicial separation on any ground specified in sub-section (1) of section 13, and a wife may use any ground on which a petition for divorce may be presented.\n\n(2) After a decree for judicial separation, it shall no longer be obligatory for the petitioner to cohabit with the respondent.\n\n(3) The District Court may rescind the decree on the application of either party if it is satisfied of the truth of the petition and considers rescission just and reasonable."],
+            ["Section 11 - Void marriages", "Any marriage solemnized after the commencement of this Act shall be null and void and may, on a petition presented by either party, be declared so by a decree of nullity if it contravenes clause (i), clause (iv) or clause (v) of section 5."],
+            ["Section 12 - Voidable marriages", "(1) A marriage solemnized before or after the commencement of this Act shall be voidable and may be annulled by a decree of nullity on the following grounds:\n(a) that it has not been consummated owing to the impotence of the respondent;\n(b) that it contravenes clause (ii) of section 5;\n(c) that the consent of the petitioner, or of the guardian, was obtained by force or fraud as to the nature of the ceremony or as to a material fact or circumstance concerning the respondent; or\n(d) that the respondent was pregnant by a person other than the petitioner at the time of marriage.\n\n(2) No petition based on force or fraud shall be entertained if more than one year has elapsed after force ceased or fraud was discovered, or if the petitioner lived with the respondent with full consent after discovery or cessation.\n\nNo petition based on pregnancy by another person shall be entertained unless the petitioner was ignorant at marriage, proceedings were instituted within the specified period, and marital intercourse did not occur after discovery."],
+            ["Section 13 - Divorce", "(1) A marriage solemnized before or after the commencement of this Act may, on a petition by either spouse, be dissolved by a decree of divorce on the ground that the other party—\n(i) has had voluntary sexual intercourse with any person other than his or her spouse after marriage;\n(i-a) has treated the petitioner with cruelty;\n(i-b) has deserted the petitioner for a continuous period of not less than two years immediately preceding the petition;\n(ii) has ceased to be a Hindu by conversion to another religion;\n(iii) has been incurably unsound of mind or suffers from mental disorder of such kind or extent that the petitioner cannot reasonably be expected to live with the respondent;\n(iv) has been suffering from virulent and incurable leprosy;\n(v) has been suffering from venereal disease in a communicable form;\n(vi) has renounced the world by entering a religious order; or\n(vii) has not been heard of as alive for seven years or more by persons who would naturally have heard of the party.\n\nThe Act also permits a wife to seek divorce on additional statutory grounds stated in sub-section (2).\n\nSection 13A - Alternate relief in divorce proceedings.—Except in proceedings founded on specified grounds, the Court may pass a decree of judicial separation instead of divorce if it considers that just in the circumstances.\n\nSection 13B - Divorce by mutual consent.—A petition may be presented jointly after the parties have lived separately for one year or more, are unable to live together, and mutually agree to divorce. After hearing the parties and making inquiry, the Court may pass a divorce decree."],
+            ["Section 14 - No petition for divorce within one year", "(1) No Court shall entertain a petition for divorce unless one year has elapsed from the date of marriage.\n\nThe Court may allow an earlier petition on the ground of exceptional hardship or exceptional depravity. If leave was obtained by misrepresentation or concealment, the decree may be delayed until one year has expired or the petition may be dismissed without prejudice to a later petition.\n\n(2) In considering leave to present an early petition, the Court shall consider the interests of any children and whether reconciliation is reasonably probable before one year expires."],
+            ["Section 15 - Divorced persons when may marry again", "When a marriage has been dissolved by a decree of divorce and—\n(a) no right of appeal against the decree exists;\n(b) the time for appeal has expired; or\n(c) an appeal has been presented and dismissed;\nit shall be lawful for either party to marry again."],
+            ["Section 16 - Legitimacy of children of void and voidable marriages", "(1) Notwithstanding that a marriage is null and void under section 11, a child who would have been legitimate had the marriage been valid shall be legitimate whether born before or after commencement of the 1976 amendment and whether or not a decree of nullity is granted.\n\n(2) If a decree of nullity is granted for a voidable marriage under section 12, a child begotten or conceived before the decree, and who would otherwise have been legitimate, shall be deemed legitimate.\n\n(3) Sub-sections (1) and (2) do not confer upon a child of a void or annulled marriage any rights in or to the property of a person other than the parents that the child could not acquire as an illegitimate child."],
+            ["Section 17 - Punishment of bigamy", "A marriage between two Hindus solemnized after commencement of this Act is void if either party had a husband or wife living at the time. Sections 494 and 495 of the Indian Penal Code apply accordingly."],
+            ["Section 18 - Punishment for contravention of certain conditions", "Every person who procures a marriage to be solemnized in contravention of clause (iii), (iv) or (v) of section 5 is punishable—\n(a) for contravention of clause (iii), with simple imprisonment up to fifteen days, or fine up to one thousand rupees, or both; and\n(b) for contravention of clause (iv) or (v), with simple imprisonment up to one month, or fine up to one thousand rupees, or both."],
+            ["Section 19 - Court to which petition shall be presented", "Every petition under this Act shall be presented to the District Court within whose ordinary original civil jurisdiction—\n(i) the marriage was solemnized;\n(ii) the respondent resided at the time of petition;\n(iii) the parties last resided together;\n(iiia) for a petition by the wife, she resides on the petition date; or\n(iv) the petitioner resides if the respondent resides outside India or has not been heard of for seven years or more."],
+            ["Section 20 - Contents and verification of petitions", "(1) A petition under this Act shall state distinctly, as the nature of the case permits, the facts founding the claim for relief. Except for a petition under section 11, it shall also state that there is no collusion between the parties.\n\n(2) Statements in the petition shall be verified by the petitioner or another competent person in the manner required for verification of plaints and may be referred to as evidence."],
+            ["Section 21 - Application of the Code of Civil Procedure", "Subject to this Act and rules made by the High Court, all proceedings under this Act are regulated, as far as possible, by the Code of Civil Procedure, 1908."],
+            ["Section 21A-21C - Transfer, trial and evidence", "Section 21A provides for transferring and hearing together cross-petitions between the spouses in different District Courts.\n\nSection 21B requires proceedings to continue from day to day where practicable, to be tried expeditiously, and to endeavour to complete trial within six months and appeals within three months.\n\nSection 21C provides that no document shall be inadmissible at the trial merely because it is not duly stamped or registered."],
+            ["Section 22 - Proceedings in camera", "(1) Every proceeding under this Act shall be conducted in camera. No person shall print or publish any matter relating to the proceeding except a judgment of the High Court or Supreme Court published with the prior permission of that Court.\n\n(2) A person contravening this provision shall be punishable with fine up to one thousand rupees."],
+            ["Section 23 - Decree in proceedings", "(1) In every defended or undefended proceeding, if the Court is satisfied that a ground for relief exists, the petitioner is not taking advantage of a wrong or disability, no statutory bar applies, the petition is not collusive or delayed improperly, and no other legal ground prevents relief, the Court shall grant the appropriate decree.\n\n(2) The Court shall, in the first instance, make every endeavour to bring about reconciliation where possible.\n\n(3) The Court may adjourn proceedings for a reasonable period and refer the parties to a reconciliator.\n\n(4) When divorce is decreed, the Court shall furnish a copy of the decree free of cost to each party.\n\nSection 23A.—In proceedings for divorce or judicial separation, the respondent may oppose relief and also make a counter-claim for relief under the Act."],
+            ["Section 24 - Maintenance pendente lite", "In proceedings under this Act, if a spouse has no independent income sufficient for support and necessary litigation expenses, the Court may, on application, order the respondent to pay a reasonable monthly sum and litigation expenses.\n\nThe application shall, as far as possible, be disposed of within sixty days of notice."],
+            ["Section 25 - Permanent alimony and maintenance", "(1) The Court may, when passing a decree or thereafter, order payment to either spouse of a gross or monthly sum for maintenance and support. The Court shall consider the respondent's income and property, the applicant's income and property, the conduct of the parties and the circumstances.\n\nThe payment may be secured by a charge on immovable property.\n\n(2) The Court may vary, modify or rescind the order if circumstances change.\n\n(3) The Court may vary, modify or rescind an order if the beneficiary has remarried, or if the wife has not remained chaste, or if the husband has had intercourse with a woman outside wedlock."],
+            ["Section 26 - Custody of children", "In any proceeding under this Act, the Court may pass interim orders and provisions in the decree concerning custody, maintenance and education of minor children, consistently with their wishes wherever possible.\n\nThe Court may from time to time revoke, suspend or vary those orders. Applications relating to maintenance and education of minor children pending such proceedings shall, as far as possible, be disposed of within sixty days."],
+            ["Section 27 - Disposal of property", "In any proceeding under this Act, the Court may make in the decree such provisions as it deems just and proper with respect to any property presented at or about the time of marriage which may belong jointly to both the husband and wife."],
+            ["Section 28 - Appeals and enforcement", "Section 28.—All decrees made by the Court under this Act, except costs-only appeals, are appealable as decrees of original civil jurisdiction. Orders under sections 25 or 26 are appealable where they are not interim orders. Appeals shall ordinarily be preferred within ninety days.\n\nSection 28A.—All decrees and orders under this Act shall be enforced in the same manner as decrees and orders of the Court made in exercise of its original civil jurisdiction."],
+            ["Section 29 - Savings", "(1) A Hindu marriage solemnized before commencement of this Act remains valid and is not invalid solely because the parties belonged to the same gotra or pravara or different religions, castes or sub-divisions of a caste.\n\n(2) Nothing in this Act affects a right recognized by custom or special enactment to obtain dissolution of a Hindu marriage.\n\n(3) Pending proceedings for nullity, annulment, dissolution or judicial separation are not affected and may continue as if this Act had not been passed.\n\n(4) Nothing in this Act affects provisions of the Special Marriage Act, 1954, concerning marriages between Hindus solemnized under that Act."],
+            ["Section 30 - Repeals", "Section 30: Repeals. This section is marked [Repealed] in the Hindu Marriage Act text supplied for this page."]
+        ];
+
+        const landmarkJudgments = {
+            0: [
+                ["Shastri Yagnapurushdasji v. Muldas Bhudardas Vaishya, 1966 SCR (3) 242", "Supreme Court of India", "Explained who is Hindu for the purposes of Hindu law and reform Acts, including converts to Hinduism."]
+            ],
+            1: [
+                ["Shastri Yagnapurushdasji v. Muldas Bhudardas Vaishya, AIR 1966 SC 1119", "Supreme Court of India", "Held that Hindu religion also covers Buddhists, Jains and Sikhs for its broad reform-law character."]
+            ],
+            2: [
+                ["Gur Narain Das v. Gur Tahal Das, AIR 1952 SC 225", "Supreme Court of India", "Distinguished property and personal-law concepts while recognizing the importance of customs under Hindu law."]
+            ],
+            3: [
+                ["State of Bombay v. Narasu Appa Mali, AIR 1952 Bom 84", "Bombay High Court", "Held that personal laws may operate outside the general criminal-law framework and recognized the status of pre-reform Hindu marriage law."]
+            ],
+            4: [
+                ["Lata Singh v. State of Uttar Pradesh, (2006) 5 SCC 475", "Supreme Court of India", "Protected adult consent and held that an adult of sound mind is free to marry a person of her or his choice."],
+                ["Bhaurao Shankar Lokhande v. State of Maharashtra, (1965) 2 SCR 837", "Supreme Court of India", "Clarified that monogamy and lawful ceremonies must be proved for an offence involving bigamy."]
+            ],
+            5: [
+                ["Manish Goel v. Rohini Goel, (2010) 4 SCC 213", "Supreme Court of India", "Held that the repealed guardian-consent provision cannot revive an annulment right once Section 6 has been repealed."]
+            ],
+            6: [
+                ["Bhaurao Shankar Lokhande v. State of Maharashtra, (1965) 2 SCR 837", "Supreme Court of India", "The second marriage must be validly performed under applicable marriage customs or ceremonies."],
+                ["Smt. P. P. Thangamma v. K. K. A. Sundaram, 1977 KLT 297", "Kerala High Court", "Applied customary rites and the proof required to establish solemnization."]
+            ],
+            7: [
+                ["Seema v. Ashwani Kumar, (2006) 2 SCC 578", "Supreme Court of India", "Directed State Governments to frame rules for compulsory registration of all marriages and introduced a central marriage-registration mechanism."]
+            ],
+            8: [
+                ["Saroj Rani v. Sudarshan Kumar Chadha, (1984) 4 SCC 90", "Supreme Court of India", "Upheld restitution of conjugal rights under Section 9 and discussed the constitutional objection to the remedy."],
+                ["T. Sareetha v. T. Venkata Subbaiah, AIR 1983 AP 356", "Andhra Pradesh High Court", "Held the restitution remedy unconstitutional as an unreasonable invasion of privacy and marital choice."]
+            ],
+            9: [
+                ["Bipinchandra Jaisinghbhai Shah v. Prabhavati, AIR 1957 SC 176", "Supreme Court of India", "Explained the distinction between judicial separation and divorce and the effect of desertion."]
+            ],
+            10: [
+                ["Venkatareddi v. P. Seethamma, AIR 1966 AP 36", "Andhra Pradesh High Court", "Reviewed the consequences of a marriage falling within Section 11 and the decree of nullity."]
+            ],
+            11: [
+                ["Smt. Mohinder Singh v. Kulwant Singh, AIR 1960 Punj 251", "Punjab and Haryana High Court", "Considered the grounds for annulment of a voidable marriage under Section 12."]
+            ],
+            12: [
+                ["Samar Ghosh v. Jaya Ghosh, (2007) 4 SCC 511", "Supreme Court of India", "Formulated illustrative categories of cruelty in matrimonial cases."],
+                ["V. Bhagat v. D. Bhagat, (1994) 1 SCC 337", "Supreme Court of India", "Recognized mental cruelty and held that protection of the marriage may be necessary when cruelty has destroyed the marriage."],
+                ["Naveen Kohli v. Neelu Kohli, (2006) 4 SCC 558", "Supreme Court of India", "Discussed irretrievable breakdown and the need for a divorce decree despite statutory limitations."]
+            ],
+            13: [
+                ["Dastane v. Dastane, (1975) 2 SCC 326", "Supreme Court of India", "Set out the standard of proof and the legal effect of condonation in divorce proceedings."]
+            ],
+            14: [
+                ["Smt. Hira Devi v. District Judge, AIR 1959 All 249", "Allahabad High Court", "Discussed the status and remarriage of a person after a valid decree of divorce."]
+            ],
+            15: [
+                ["Anjana Kishore v. Puneet Kishore, AIR 2002 Delhi 48", "Delhi High Court", "Considered the legitimacy and succession consequences of children of annulled marriages."]
+            ],
+            16: [
+                ["Lily Thomas v. Union of India, (2000) 6 SCC 224", "Supreme Court of India", "Held that a second marriage during the subsistence of a valid first marriage attracts the bar and criminal consequences of bigamy."],
+                ["Smt. Sarla Mudgal v. Union of India, (1995) 3 SCC 635", "Supreme Court of India", "Held that conversion does not dissolve a subsisting Hindu marriage and cannot evade the monogamy rule."]
+            ],
+            17: [
+                ["Bhaurao Shankar Lokhande v. State of Maharashtra, (1965) 2 SCR 837", "Supreme Court of India", "Required proof of a valid second marriage performed with recognized ceremonies before punishment for bigamy."]
+            ],
+            18: [
+                ["Y. Narasimha Rao v. Y. Venkata Lakshmi, (1991) 3 SCC 652", "Supreme Court of India", "Held that jurisdiction depends on domicile and the statutory territorial rules applicable to the marriage."]
+            ],
+            19: [
+                ["Joginder Singh v. Joginder Singh, 1989 SCC OnLine P&H 721", "Punjab and Haryana High Court", "Considered the wording of a matrimonial petition and the requirement to state material facts distinctly."]
+            ],
+            20: [
+                ["Ashok Hurra v. Rupa Bipin Zaveri, (1997) 4 SCC 226", "Supreme Court of India", "Explained the finality of matrimonial proceedings and the extraordinary review jurisdiction of the Court."]
+            ],
+            21: [
+                ["Krishan Kumar Aggarwal v. Kirti Aggarwal, 2009 SCC OnLine Del 178", "Delhi High Court", "Applied Section 21A and related procedure for disposal of cross-matrimonial proceedings."]
+            ],
+            22: [
+                ["Ram Mehar v. State of Haryana, 1991 SCC OnLine P&H 251", "Punjab and Haryana High Court", "Recognized the privacy and in-camera character of matrimonial proceedings."]
+            ],
+            23: [
+                ["Dastane v. Dastane, (1975) 2 SCC 326", "Supreme Court of India", "Explained the Court's duty to grant relief only after statutory conditions and lack of condonation are established."],
+                ["Chandra Kishore Jha v. Mahavir Prasad, (1999) 8 SCC 266", "Supreme Court of India", "Discussed reconciliation and the court's limited role in matrimonial compromise."]
+            ],
+            24: [
+                ["Rajnesh v. Neha, (2021) 2 SCC 324", "Supreme Court of India", "Established uniform directions for maintenance affidavits, interim maintenance and overlapping statutes."]
+            ],
+            25: [
+                ["Rajnesh v. Neha, (2021) 2 SCC 324", "Supreme Court of India", "Set guidelines on permanent and interim maintenance, income disclosure and overlapping claims."],
+                ["Kuldip Singh v. Smt. Omwati, 2005 SCC OnLine Del 452", "Delhi High Court", "Considered variation of alimony on changed financial circumstances."]
+            ],
+            26: [
+                ["Gaurav Nagpal v. Sumedha Nagpal, (2009) 1 SCC 42", "Supreme Court of India", "Held that the welfare of the child is paramount in custody and guardianship matters."],
+                ["Roxann Sharma v. Arun Sharma, (2015) 8 SCC 318", "Supreme Court of India", "Applied the child's best-interest principle where parents sought custody in competing jurisdictions."]
+            ],
+            27: [
+                ["Pratibha Rani v. Suraj Kumar, (1985) 2 SCC 370", "Supreme Court of India", "Clarified ownership and protection of stridhan properties belonging to the wife."],
+                ["Vineeta Sharma v. Rakesh Sharma, (2020) 9 SCC 1", "Supreme Court of India", "Discussed matrimonial and family-property rights while holding daughters entitled to coparcenary rights."]
+            ],
+            28: [
+                ["V. Bhagat v. D. Bhagat, (1994) 1 SCC 337", "Supreme Court of India", "Affirmed appellate treatment of a decree based on grave mental cruelty."],
+                ["Lata Singh v. State of Uttar Pradesh, (2006) 5 SCC 475", "Supreme Court of India", "Reiterated that adult marriage choices cannot be overridden by family or community action."]
+            ],
+            29: [
+                ["Smt. Sarla Mudgal v. Union of India, (1995) 3 SCC 635", "Supreme Court of India", "Held that special marriage provisions do not dissolve a prior Hindu marriage by conversion alone."]
+            ]
+        };
+
+        const notes = [
+            { heading: "JavaScript Fundamentals", paragraph: "JavaScript makes webpages interactive. It helps handle user events, update page content, validate forms, work with APIs, and create dynamic application behavior." },
+            { heading: "React Concepts", paragraph: "React is a JavaScript library for building reusable user interfaces. Components, props, state, hooks, and events are used to create modern applications." }
+        ];
+
+        let currentSubject = 0;
+        let currentIndex = 0;
+        let activeTopics = hinduMarriageTopics.map(([title, content]) => ({ title, content }));
+        const subjectButtons = document.querySelectorAll(".subject-button");
+        const heading = document.getElementById("note-heading");
+        const paragraph = document.getElementById("note-paragraph");
+        const judgmentList = document.getElementById("judgment-list");
+        const judgmentSection = document.getElementById("landmark-judgments");
+        const oshSource = document.getElementById("osh-source");
+        const previousButton = document.getElementById("previous-button");
+        const nextButton = document.getElementById("next-button");
+        const topicTrack = document.querySelector(".topic-track");
+        const topicSlider = document.querySelector(".topic-slider");
+
+        function renderJudgments(index) {
+            judgmentList.replaceChildren();
+            const judgments = currentSubject === 0 ? landmarkJudgments[index] : null;
+
+            if (!judgments || judgments.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "judgment-empty";
+                empty.textContent = currentSubject === 0
+                    ? "No separate landmark judgment is commonly cited under this repealed or procedural section."
+                    : "No verified landmark judgment is included in the provided OSH Code reference.";
+                judgmentList.appendChild(empty);
+                return;
+            }
+
+            judgments.forEach(([caseName, courtAndYear, holding]) => {
+                const item = document.createElement("article");
+                item.className = "judgment-item";
+
+                const name = document.createElement("strong");
+                name.textContent = caseName;
+
+                const details = document.createElement("span");
+                details.textContent = courtAndYear + " - " + holding;
+
+                item.append(name, details);
+                judgmentList.appendChild(item);
+            });
+        }
+
+        function renderTopicLinks() {
+            topicTrack.replaceChildren();
+            activeTopics.forEach((topic, index) => {
+                const link = document.createElement("a");
+                link.className = "topic-link" + (index === currentIndex ? " active" : "");
+                link.href = "#note-heading";
+                link.dataset.topicIndex = String(index);
+                link.textContent = topic.title || topic[0];
+                topicTrack.appendChild(link);
+            });
+        }
+
+        function showTopic(index) {
+            if (index < 0 || index >= activeTopics.length) return;
+            currentIndex = index;
+            const topic = activeTopics[index];
+            heading.textContent = topic.title || topic[0];
+            paragraph.textContent = topic.content || topic[1];
+            oshSource.hidden = true;
+            renderJudgments(index);
+
+            subjectButtons.forEach((button, buttonIndex) => {
+                button.classList.toggle("active", buttonIndex === currentSubject);
+            });
+
+            topicTrack.querySelectorAll(".topic-link").forEach((link) => {
+                link.classList.toggle("active", Number(link.dataset.topicIndex) === index);
+            });
+
+            judgmentSection.hidden = currentSubject !== 0;
+            previousButton.disabled = index === 0;
+            nextButton.disabled = index === activeTopics.length - 1;
+        }
+
+        function showSubject(subjectIndex) {
+            currentSubject = subjectIndex;
+            subjectButtons.forEach((button, buttonIndex) => {
+                button.classList.toggle("active", buttonIndex === subjectIndex);
+            });
+
+            if (subjectIndex === 0 || subjectIndex === 1) {
+                activeTopics = subjectIndex === 0
+                    ? hinduMarriageTopics.map(([title, content]) => ({ title, content }))
+                    : window.oshCodeTopics;
+                if (!Array.isArray(activeTopics) || activeTopics.length === 0) {
+                    throw new Error("OSH Code sections and schedules could not be loaded.");
+                }
+                topicSlider.hidden = false;
+                topicSlider.setAttribute("aria-label", subjectIndex === 0
+                    ? "Hindu Marriage Act sections"
+                    : "OSH Code sections and schedules");
+                oshSource.hidden = true;
+                judgmentSection.hidden = false;
+                currentIndex = 0;
+                renderTopicLinks();
+                showTopic(0);
+                return;
+            }
+
+            topicSlider.hidden = true;
+            oshSource.hidden = true;
+            judgmentSection.hidden = true;
+            const noteIndex = subjectIndex - 2;
+            heading.textContent = notes[noteIndex].heading;
+            paragraph.textContent = notes[noteIndex].paragraph;
+            judgmentList.replaceChildren();
+            previousButton.disabled = subjectIndex === 2;
+            nextButton.disabled = subjectIndex === 3;
+        }
+
+        subjectButtons.forEach((button) => {
+            button.addEventListener("click", () => {
+                showSubject(Number(button.dataset.index));
+            });
+        });
+
+        previousButton.addEventListener("click", () => {
+            if (currentSubject === 0 || currentSubject === 1) {
+                showTopic(currentIndex - 1);
+            } else if (currentSubject > 2) {
+                showSubject(currentSubject - 1);
+            }
+        });
+
+        nextButton.addEventListener("click", () => {
+            if (currentSubject === 0 || currentSubject === 1) {
+                showTopic(currentIndex + 1);
+            } else if (currentSubject < 3) {
+                showSubject(currentSubject + 1);
+            }
+        });
+
+        let isDragging = false;
+        let dragStartX = 0;
+        let startScrollLeft = 0;
+        let movedDuringDrag = false;
+
+        topicTrack.addEventListener("click", (event) => {
+            const link = event.target.closest(".topic-link");
+            if (!link) return;
+            event.preventDefault();
+            if (movedDuringDrag) {
+                movedDuringDrag = false;
+                return;
+            }
+            showTopic(Number(link.dataset.topicIndex));
+        });
+
+        topicSlider.addEventListener("mousedown", (event) => {
+            isDragging = true;
+            movedDuringDrag = false;
+            dragStartX = event.pageX - topicSlider.offsetLeft;
+            startScrollLeft = topicSlider.scrollLeft;
+            topicSlider.classList.add("dragging");
+        });
+
+        topicSlider.addEventListener("mouseleave", () => {
+            isDragging = false;
+            topicSlider.classList.remove("dragging");
+        });
+
+        window.addEventListener("mouseup", () => {
+            isDragging = false;
+            topicSlider.classList.remove("dragging");
+        });
+
+        topicSlider.addEventListener("mousemove", (event) => {
+            if (!isDragging) return;
+            event.preventDefault();
+            const currentX = event.pageX - topicSlider.offsetLeft;
+            const distance = currentX - dragStartX;
+            if (Math.abs(distance) > 5) {
+                movedDuringDrag = true;
+            }
+            topicSlider.scrollLeft = startScrollLeft - distance;
+        });
+
+        topicSlider.addEventListener("wheel", (event) => {
+            if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+                event.preventDefault();
+                topicSlider.scrollLeft += event.deltaY;
+            }
+        }, { passive: false });
+
+        renderTopicLinks();
+        showTopic(0);
+    </script>
+</body>
+</html>
