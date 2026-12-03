@@ -135,6 +135,7 @@
             margin-bottom: 18px;
             color: #172033;
             font-size: clamp(30px, 5vw, 44px);
+            scroll-margin-top: 24px;
         }
 
         .note-card p {
@@ -360,6 +361,21 @@
                 padding: 28px 24px;
             }
 
+            .note-card h1 {
+                font-size: clamp(24px, 6vw, 32px);
+            }
+
+            .note-card p {
+                font-size: 15px;
+                line-height: 1.7;
+            }
+
+            .judgment-item strong,
+            .judgment-item span,
+            .judgment-empty {
+                font-size: 13px;
+            }
+
             .navigation-buttons button {
                 min-width: 110px;
             }
@@ -566,6 +582,10 @@
         const topicTrack = document.querySelector(".topic-track");
         const topicSlider = document.querySelector(".topic-slider");
 
+        function scrollToTopicStart() {
+            heading.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+
         function renderJudgments(index) {
             judgmentList.replaceChildren();
             const judgments = currentSubject === 0 ? landmarkJudgments[index] : null;
@@ -627,6 +647,7 @@
             judgmentSection.hidden = currentSubject !== 0;
             previousButton.disabled = index === 0;
             nextButton.disabled = index === activeTopics.length - 1;
+            scrollToTopicStart();
         }
 
         function showSubject(subjectIndex) {
@@ -663,6 +684,7 @@
             judgmentList.replaceChildren();
             previousButton.disabled = subjectIndex === 2;
             nextButton.disabled = subjectIndex === 3;
+            scrollToTopicStart();
         }
 
         subjectButtons.forEach((button) => {
