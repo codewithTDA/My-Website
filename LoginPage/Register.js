@@ -13,7 +13,7 @@ form.addEventListener("submit", async (e) => {
 
   try {
     const response = await fetch(
-      "http://localhost:3000/api/register",
+      "https://backend-v8t8.onrender.com/api/register",
       {
         method: "POST",
         headers: {
