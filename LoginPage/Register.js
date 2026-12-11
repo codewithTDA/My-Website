@@ -6,13 +6,14 @@ form.addEventListener("submit", async (e) => {
 
   const data = {
     name: document.getElementById("name").value,
-    email: document.getElementById("email").value
+    email: document.getElementById("email").value,
+    password: document.getElementById("password").value
   };
-  console.log(name, email);
+  console.log(data.name, data.email, data.password);
 
   try {
     const response = await fetch(
-      "http://localhost:3000/api/submit",
+      "http://localhost:3000/api/register",
       {
         method: "POST",
         headers: {
@@ -29,3 +30,12 @@ form.addEventListener("submit", async (e) => {
     console.log(error)
   }
 });
+ function redirection(){
+        // let uN = localStorage.getItem("Username")
+        // let email = localStorage.getItem("Email")
+        // let password = localStorage.getItem("Password")
+        // let Cpassword = localStorage.getItem("Cpassword")
+        // if(uN&&email&&password&&Cpassword){
+            window.location.assign("./login.html")
+        // }
+    }

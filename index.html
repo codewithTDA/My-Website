@@ -16,10 +16,41 @@
     <link rel="stylesheet" href="css/style.css">
     <link rel="stylesheet" href="css/feedback-ui.css">
     <script src="https://cdn.tailwindcss.com"></script>
+
     <script>
         tailwind.config = {
             darkMode: 'class', /* 'class' or 'media', we use 'class' to enable dark mode manually */
         }
+    </script>
+    <script>
+        async function checkAuth() {
+            const token = localStorage.getItem('token');
+
+            if (!token) {
+                window.location.replace('./LoginPage/login.html');
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:3000/api/verify-token', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`
+                    }
+                });
+
+                if (!response.ok) {
+                    // Agar token fake hai ya expire ho gaya hai, toh delete karke login par bhejein
+                    localStorage.removeItem('token');
+                    localStorage.removeItem('userEmail');
+                    window.location.replace('login.html');
+                }
+            } catch (error) {
+                console.error('Verification error:', error);
+            }
+        }
+
+        checkAuth();
     </script>
     <script>
         if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
@@ -209,10 +240,11 @@
                 </div>
             </div>
 
-            <form action="https://api.web3forms.com/submit" method="POST" id="form">
-                <div class="input">
-                    <input type="hidden" name="access_key" value="44ba81bd-ffff-400d-9a43-3bf0f690512d" required >
-                    <input type="text" name="name" class=" dark:bg-slate-800 px-2" placeholder="Enter your full name" required>
+            <form action="" method="POST" id="form" class="contact_form">
+                <div class="input"><input type="hidden" name="access_key" value="44ba81bd-ffff-400d-9a43-3bf0f690512d"
+                        required>
+                    <input type="text" name="name" class=" dark:bg-slate-800 px-2" placeholder="Enter your full name"
+                        required>
                     <input type="email" class=" dark:bg-slate-800 px-2" name="email" id=""
                         placeholder="Enter your email" required>
                 </div>
@@ -222,6 +254,20 @@
                         src="./imges/arrow_icon.png" alt="">
                 </button>
             </form>
+            <!-- <form action="https://api.web3forms.com/submit" method="POST" id="form">
+                <div class="input">
+                    <input type="hidden" name="access_key" value="44ba81bd-ffff-400d-9a43-3bf0f690512d" required>
+                    <input type="text" name="name" class=" dark:bg-slate-800 px-2" placeholder="Enter your full name"
+                        required>
+                    <input type="email" class=" dark:bg-slate-800 px-2" name="email" id=""
+                        placeholder="Enter your email" required>
+                </div>
+                <textarea class="dark:bg-slate-800 px-2 py-2" placeholder="Leave me a message" name="textarea" id=""
+                    cols="30" rows="10"></textarea>
+                <button type="submit" class="dark:border-black dark:hover:bg-slate-800  dark:text-white ">Submit <img
+                        src="./imges/arrow_icon.png" alt="">
+                </button>
+            </form> -->
             <div class="feedback_container" id="feedback_container">
                 <h1 class="feedback_heading">Feedback UI</h1>
                 <div class="feedback_ratings-container" id="feedback_ratings-container">
