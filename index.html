@@ -241,23 +241,22 @@
                 </div>
             </div>
 
-            <form action="" method="POST" id="form" class="contact_form">
-                <div class="input"><input type="hidden" name="access_key" value="44ba81bd-ffff-400d-9a43-3bf0f690512d"
-                        required>
+            <form action="https://backend-v8t8.onrender.com/api/contactFormData" method="POST" id="form" class="contact_form">
+                <div class="input">
                     <input type="text" name="name" class=" dark:bg-slate-800 px-2" placeholder="Enter your full name"
                         required>
                     <input type="email" class=" dark:bg-slate-800 px-2" name="email" id=""
                         placeholder="Enter your email" required>
                 </div>
-                <textarea class="dark:bg-slate-800 px-2 py-2" placeholder="Leave me a message" name="textarea" id=""
-                    cols="30" rows="10"></textarea>
+                <textarea class="dark:bg-slate-800 px-2 py-2" placeholder="Leave me a message" name="message" id=""
+                    cols="30" rows="10" required></textarea>
                 <button type="submit" class="dark:border-black dark:hover:bg-slate-800  dark:text-white ">Submit <img
                         src="./imges/arrow_icon.png" alt="">
                 </button>
+                <p class="contact-notification" id="contact-notification" role="status" aria-live="polite" hidden></p>
             </form>
-            <!-- <form action="https://api.web3forms.com/submit" method="POST" id="form">
+            <!-- <form action="https://backend-v8t8.onrender.com/api/contactFormData" method="POST" id="form">
                 <div class="input">
-                    <input type="hidden" name="access_key" value="44ba81bd-ffff-400d-9a43-3bf0f690512d" required>
                     <input type="text" name="name" class=" dark:bg-slate-800 px-2" placeholder="Enter your full name"
                         required>
                     <input type="email" class=" dark:bg-slate-800 px-2" name="email" id=""
@@ -349,7 +348,8 @@
             }
         });
     </script>
-    <script src="js/feeback.js"></script>
+    <script src="js/feedback.js"></script>
+    <script src="js/contact.js"></script>
 
 </body>
 

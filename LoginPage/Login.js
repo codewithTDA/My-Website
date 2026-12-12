@@ -54,17 +54,22 @@
 // //   })
 // // }
 // }
+
 const loginForm = document.getElementById('form');
 const responseMsg = document.getElementById('liveAlertPlaceholder');
-
+const loginApiUrl = window.location.hostname === "localhost" ||
+  window.location.hostname === "127.0.0.1"
+  ? "http://localhost:3000/api/login"
+  : "https://backend-v8t8.onrender.com/api/login";
 loginForm.addEventListener('submit', async (e) => {
-  e.preventDefault(); // Page reload hone se rokne ke liye
-
+  e.preventDefault(); // Page reload hone se rokne ke liy
+  console.log("login form submit hua");
+  localStorage.setItem('token', "sakfj");
   const email = document.getElementById('email').value;
   const password = document.getElementById('password').value;
 
   try {
-    const response = await fetch('https://backend-v8t8.onrender.com/api/login', {
+    const response = await fetch(loginApiUrl, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json'
@@ -73,15 +78,13 @@ loginForm.addEventListener('submit', async (e) => {
     });
 
     const data = await response.json();
-
     if (response.ok) {
       responseMsg.style.color = 'green';
       responseMsg.textContent = data.message;
 
       // Token ko browser mein save karein (aage protected pages ke liye)
-      localStorage.setItem('token', data.token);
-
-      // Login ke baad dashboard par redirect karne ke liye:
+      await localStorage.setItem('token', `${data.token}`);
+// Login ke baad dashboard par redirect karne ke liye:
       window.location.href = '../index.html';
     } else {
       responseMsg.style.color = 'red';
