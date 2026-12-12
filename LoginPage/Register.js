@@ -9,11 +9,10 @@ form.addEventListener("submit", async (e) => {
     email: document.getElementById("email").value,
     password: document.getElementById("password").value
   };
-  console.log(data.name, data.email, data.password);
 
   try {
     const response = await fetch(
-      "https://backend-v8t8.onrender.com/api/register",
+      `${window.API_BASE_URL}/register`,
       {
         method: "POST",
         headers: {

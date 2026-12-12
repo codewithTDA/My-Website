@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Explore clear, practical explainers about laws, legal processes, and important documents.">
+    <title>Legal Blog | LegalNotes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/blog.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html">Legal<span>Notes</span></a>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a class="active" href="blog.html">Articles</a>
+            <a href="publish-blog.html">Publish</a>
+        </nav>
+    </header>
+    <main>
+        <section class="blog-hero">
+            <p class="eyebrow">THE LEGAL NOTES JOURNAL</p>
+            <h1>Understand the law,<br><em>one clear note at a time.</em></h1>
+            <p class="hero-copy">Straightforward explainers on legal documents, public policy, and the ideas that shape everyday life.</p>
+            <form class="search-form" id="blog-search">
+                <label class="sr-only" for="search-query">Search articles</label>
+                <input id="search-query" name="q" type="search" placeholder="Search legal topics..." minlength="2" maxlength="100">
+                <button type="submit">Search articles <span aria-hidden="true">→</span></button>
+            </form>
+        </section>
+        <section class="article-section" aria-labelledby="latest-heading">
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">READ & LEARN</p>
+                    <h2 id="latest-heading">Latest articles</h2>
+                </div>
+                <p id="result-count" class="muted" aria-live="polite"></p>
+            </div>
+            <div id="blog-message" class="notice" role="status" aria-live="polite">Loading articles…</div>
+            <div id="blog-results" class="article-grid"></div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <a class="brand" href="index.html">Legal<span>Notes</span></a>
+        <p>Clear notes for curious minds.</p>
+    </footer>
+    <script src="js/api-config.js"></script>
+    <script src="js/blog-common.js"></script>
+    <script src="js/blog-list.js"></script>
+</body>
+</html>

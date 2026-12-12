@@ -1,10 +1,6 @@
 const contactForm = document.getElementById("form");
 const contactNotification = document.getElementById("contact-notification");
-const contactApiUrl =
-  window.location.hostname === "localhost" ||
-    window.location.hostname === "127.0.0.1"
-    ? "http://localhost:3000/api/contactFormData"
-    : "https://backend-v8t8.onrender.com/api/contactFormData";
+const contactApiUrl = `${window.API_BASE_URL}/contactFormData`;
 
 if (contactForm && contactNotification) {
   const submitButton = contactForm.querySelector('button[type="submit"]');

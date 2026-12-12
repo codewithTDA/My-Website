@@ -1,11 +1,7 @@
 const ratingEls = document.querySelectorAll(".feedback_rating");
 const feedbackButton = document.getElementById("feedback_btn");
 const feedbackContainer = document.getElementById("feedback_container");
-const feedbackApiUrl =
-  window.location.hostname === "localhost" ||
-  window.location.hostname === "127.0.0.1"
-    ? "http://localhost:3000/api/reviewData"
-    : "https://backend-v8t8.onrender.com/api/reviewData";
+const feedbackApiUrl = `${window.API_BASE_URL}/reviewData`;
 
 let selectedRating = "";
 let feedbackStatus = feedbackContainer.querySelector(".feedback-status");

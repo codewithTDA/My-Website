@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Publish a new LegalNotes article.">
+    <title>Publish an article | LegalNotes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+    <link rel="stylesheet" href="css/blog.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="index.html">Legal<span>Notes</span></a>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <a href="blog.html">Articles</a>
+            <a class="active" href="publish-blog.html">Publish</a>
+        </nav>
+    </header>
+    <main class="publish-page">
+        <p class="eyebrow">EDITORIAL WORKSPACE</p>
+        <h1>Blog admin</h1>
+        <p class="muted">Create, edit, and delete articles. Drafts are saved in this browser as you write.</p>
+        <form id="publish-form" class="publish-form">
+            <label>Admin key
+                <input id="admin-key" type="password" autocomplete="current-password" required>
+            </label>
+            <label>Article title
+                <input name="title" type="text" maxlength="160" required>
+            </label>
+            <label>Short summary
+                <textarea name="summary" rows="3" maxlength="320" required></textarea>
+            </label>
+            <div class="form-row">
+                <label>Author
+                    <input name="author" type="text" maxlength="100" placeholder="LegalNotes Editorial Team">
+                </label>
+                <label>Tags <span class="field-help">Comma separated, up to 10</span>
+                    <input name="tags" type="text" placeholder="Acts, Legal basics">
+                </label>
+            </div>
+            <label>Cover image URL <span class="field-help">Optional; HTTPS URL or a previously uploaded image</span>
+                <input name="imageUrl" type="text" maxlength="2048" placeholder="https://example.com/image.jpg">
+            </label>
+            <label>Or choose an image from this computer <span class="field-help">JPG, PNG, or WebP; maximum 5 MB</span>
+                <input id="cover-image-file" name="image" type="file" accept="image/jpeg,image/png,image/webp">
+            </label>
+            <img id="cover-image-preview" class="cover-preview" alt="Cover image preview" hidden>
+            <p id="cover-image-name" class="field-help" aria-live="polite"></p>
+            <div class="editor-field">
+                <span class="editor-label">Article content</span>
+                <div id="article-editor" aria-label="Article content editor"></div>
+            </div>
+            <div class="admin-actions">
+                <button id="submit-article" type="submit">Publish article <span aria-hidden="true">→</span></button>
+                <button id="cancel-edit" class="secondary-button" type="button" hidden>Cancel edit</button>
+            </div>
+            <p id="publish-message" class="notice" role="status" aria-live="polite"></p>
+        </form>
+        <section class="admin-posts" aria-labelledby="admin-posts-heading">
+            <div class="section-heading">
+                <h2 id="admin-posts-heading">Manage articles</h2>
+                <button id="load-posts" class="secondary-button" type="button">Load articles</button>
+            </div>
+            <p id="admin-list-message" class="notice" role="status" aria-live="polite"></p>
+            <div id="admin-posts-list" class="admin-posts-list"></div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <a class="brand" href="index.html">Legal<span>Notes</span></a>
+        <p>Clear notes for curious minds.</p>
+    </footer>
+    <script src="js/api-config.js"></script>
+    <script src="js/blog-common.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="js/blog-admin.js"></script>
+</body>
+</html>
