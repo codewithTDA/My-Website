@@ -4,7 +4,7 @@
         hostname === '::1' || hostname === '[::1]';
     const defaultApiOrigin = isLocalhost
         ? 'http://localhost:3000'
-        : 'https://backend-v8t8.onrender.com';
+        : 'https://backend-c1r9.onrender.com';
     const apiOrigin = (window.BACKEND_API_ORIGIN || defaultApiOrigin).replace(/\/+$/, '');
 
     window.API_BASE_URL = window.API_BASE_URL || `${apiOrigin}/api`;
