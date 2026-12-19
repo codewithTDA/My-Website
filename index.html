@@ -24,36 +24,7 @@
             darkMode: 'class', /* 'class' or 'media', we use 'class' to enable dark mode manually */
         }
     </script>
-    <script>
-        async function checkAuth() {
-            const token = localStorage.getItem('token');
-
-            if (!token) {
-                window.location.replace('./LoginPage/login.html');
-                return;
-            }
-
-            try {
-                const response = await fetch(`${window.API_BASE_URL}/verify-token`, {
-                    method: 'GET',
-                    headers: {
-                        'Authorization': `Bearer ${token}`
-                    }
-                });
-
-                if (!response.ok) {
-                    // Agar token fake hai ya expire ho gaya hai, toh delete karke login par bhejein
-                    localStorage.removeItem('token');
-                    localStorage.removeItem('userEmail');
-                    window.location.replace('./LoginPage/login.html');
-                }
-            } catch (error) {
-                console.error('Verification error:', error);
-            }
-        }
-
-        checkAuth();
-    </script>
+    <script defer src="js/visit-redirect.js"></script>
     <script>
         if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');

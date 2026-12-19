@@ -8,6 +8,8 @@ The blog uses the Express/MongoDB backend in `../backend`.
 2. Start the API with `npm start`; MongoDB must be reachable through `MONGO_URI`.
 3. Serve this folder with a static web server (for example, VS Code Live Server on port 5500). Open `index.html`, `blog.html`, or `publish-blog.html` as needed.
 
+Visitors can browse the public pages without logging in. After 15 minutes in the same browser tab, they are redirected to the registration page.
+
 The shared `js/api-config.js` picks `http://localhost:3000/api` when the site is opened on `localhost` or `127.0.0.1`, and `https://backend-c1r9.onrender.com/api` on the live site. Blog, login, registration, contact, and feedback requests use this setting. To use a different backend, set `window.BACKEND_API_ORIGIN` before loading `js/api-config.js`.
 
 Configure these backend environment variables:
