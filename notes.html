@@ -379,7 +379,7 @@
             <button class="subject-button active" type="button" data-index="0">Hindu Marriage Act</button>
             <button class="subject-button" type="button" data-index="1">OSH Code, 2020</button>
             <button class="subject-button" type="button" data-index="2">Indian Contract Act, 1872</button>
-            <button class="subject-button" type="button" data-index="3">React</button>
+            <a class="subject-button subject-link" href="./contract-questions.html">Questions</a>
         </nav>
     </header>
 
@@ -550,14 +550,10 @@
             ]
         };
 
-        const notes = [
-            { heading: "React Concepts", paragraph: "React is a JavaScript library for building reusable user interfaces. Components, props, state, hooks, and events are used to create modern applications." }
-        ];
-
         let currentSubject = 0;
         let currentIndex = 0;
         let activeTopics = hinduMarriageTopics.map(([title, content]) => ({ title, content }));
-        const subjectButtons = document.querySelectorAll(".subject-button");
+        const subjectButtons = document.querySelectorAll(".subjects button.subject-button");
         const heading = document.getElementById("note-heading");
         const paragraph = document.getElementById("note-paragraph");
         const judgmentList = document.getElementById("judgment-list");
@@ -667,15 +663,7 @@
                 return;
             }
 
-            topicSlider.hidden = true;
-            judgmentSection.hidden = true;
-            const noteIndex = subjectIndex - 3;
-            heading.textContent = notes[noteIndex].heading;
-            paragraph.textContent = notes[noteIndex].paragraph;
-            judgmentList.replaceChildren();
-            previousButton.disabled = false;
-            nextButton.disabled = true;
-            scrollToTopicStart();
+            return;
         }
 
         subjectButtons.forEach((button) => {
@@ -687,16 +675,12 @@
         previousButton.addEventListener("click", () => {
             if (currentSubject === 0 || currentSubject === 1 || currentSubject === 2) {
                 showTopic(currentIndex - 1);
-            } else if (currentSubject > 2) {
-                showSubject(currentSubject - 1);
             }
         });
 
         nextButton.addEventListener("click", () => {
             if (currentSubject === 0 || currentSubject === 1 || currentSubject === 2) {
                 showTopic(currentIndex + 1);
-            } else if (currentSubject < 3) {
-                showSubject(currentSubject + 1);
             }
         });
 
