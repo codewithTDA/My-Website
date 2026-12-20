@@ -24,7 +24,6 @@
             darkMode: 'class', /* 'class' or 'media', we use 'class' to enable dark mode manually */
         }
     </script>
-    <script defer src="js/visit-redirect.js"></script>
     <script>
         if (localStorage.getItem('color-theme') === 'dark' || (!('color-theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
