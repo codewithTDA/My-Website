@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Browse public mid-term questions and answers in English by subject.">
+    <title>Mid-Term Questions | LegalNotes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/blog.css">
+    <link rel="stylesheet" href="css/midterm-questions.css">
+</head>
+<body data-language="en">
+    <header class="site-header">
+        <a class="brand" href="index.html">Legal<span>Notes</span></a>
+        <nav aria-label="Main navigation">
+            <a href="index.html">Home</a>
+            <button type="button" class="public-open" data-open-question-form>Public</button>
+            <a href="mid-term-questions-hi.html" lang="hi">हिन्दी</a>
+        </nav>
+    </header>
+    <dialog id="question-dialog" class="question-dialog" aria-labelledby="question-form-title">
+        <form id="question-form" class="question-form">
+            <div class="question-form-heading">
+                <div>
+                    <p class="eyebrow">PUBLIC QUESTION ENTRY</p>
+                    <h2 id="question-form-title">Add a public question</h2>
+                </div>
+                <button type="button" class="dialog-close" data-close-question-form aria-label="Close form">×</button>
+            </div>
+            <p class="question-form-intro">Questions are published immediately after submission.</p>
+            <label>
+                Admin key
+                <input name="adminKey" type="password" autocomplete="current-password" required>
+            </label>
+            <label>
+                Subject
+                <input name="subject" type="text" list="question-subject-options" maxlength="120" placeholder="Choose or enter a subject" required>
+                <datalist id="question-subject-options"></datalist>
+            </label>
+            <label>
+                Question
+                <textarea name="question" rows="3" maxlength="300" required></textarea>
+            </label>
+            <label>
+                Short summary <span class="optional-label">(optional)</span>
+                <textarea name="summary" rows="2" maxlength="500"></textarea>
+            </label>
+            <label>
+                Answer
+                <textarea name="answer" rows="8" maxlength="40000" required></textarea>
+            </label>
+            <p id="question-form-message" class="question-form-message" role="status" aria-live="polite"></p>
+            <div class="question-form-actions">
+                <button type="button" class="secondary-button" data-close-question-form>Cancel</button>
+                <button type="submit">Publish question</button>
+            </div>
+        </form>
+    </dialog>
+    <main>
+        <section class="blog-hero midterm-hero">
+            <p class="eyebrow">MID-TERM STUDY LIBRARY</p>
+            <h1>Questions &amp; <em>Answers</em></h1>
+            <p class="hero-copy">Choose a subject to open its published questions and answers.</p>
+        </section>
+        <section class="article-section" aria-labelledby="questions-heading">
+            <div class="subject-filter">
+                <h2>Subjects</h2>
+                <div id="subject-list" class="subject-list" aria-label="Filter questions by subject"></div>
+            </div>
+            <div class="section-heading">
+                <div>
+                    <p class="eyebrow">PUBLIC QUESTION BANK</p>
+                    <h2 id="questions-heading">All questions</h2>
+                </div>
+                <p id="question-count" class="muted" aria-live="polite"></p>
+            </div>
+            <div id="questions-message" class="notice" role="status" aria-live="polite">Loading questions…</div>
+            <p id="filtered-empty" class="midterm-empty" hidden>No questions have been published for this subject yet.</p>
+            <div id="question-results" class="midterm-question-list"></div>
+        </section>
+    </main>
+    <footer class="site-footer">
+        <a class="brand" href="index.html">Legal<span>Notes</span></a>
+        <p>Clear notes for curious minds.</p>
+    </footer>
+    <script src="js/api-config.js"></script>
+    <script src="js/midterm-questions.js"></script>
+</body>
+</html>

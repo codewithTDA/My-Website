@@ -121,6 +121,88 @@ section {
     width: 430px;
 }
 
+/* Mid-term question language cards */
+.midterm-section {
+    padding: 82px 8%;
+    background: #f8f6f2;
+    color: #1c2829;
+}
+
+.midterm-heading {
+    max-width: 680px;
+    margin: 0 auto 34px;
+    text-align: center;
+}
+
+.midterm-eyebrow {
+    color: crimson;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .14em;
+}
+
+.midterm-heading h2 {
+    margin: 8px 0;
+    font-size: clamp(30px, 4vw, 42px);
+}
+
+.midterm-heading > p:last-child {
+    color: #647274;
+}
+
+.midterm-language-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    max-width: 1000px;
+    margin: 0 auto;
+}
+
+.midterm-language-card {
+    display: flex;
+    min-height: 255px;
+    flex-direction: column;
+    padding: 30px;
+    border: 1px solid #e7e6df;
+    border-radius: 12px;
+    background: #fff;
+    color: #1c2829;
+    text-decoration: none;
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.midterm-language-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 34px rgba(28, 40, 41, .12);
+}
+
+.midterm-language-tag {
+    color: crimson;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: .12em;
+}
+
+.midterm-language-card h3 {
+    margin: 16px 0 8px;
+    font-size: 26px;
+}
+
+.midterm-language-card p {
+    margin: 0 0 24px;
+    color: #647274;
+}
+
+.midterm-card-link {
+    margin-top: auto;
+    color: crimson;
+    font-weight: 700;
+}
+
+.midterm-card-link span {
+    margin-left: 5px;
+}
+
 /* Services */
 .head h2 {
     margin-bottom: 40px;
@@ -493,6 +575,14 @@ footer {
 }
 
 @media (max-width:650px) {
+    .midterm-section {
+        padding: 60px 6%;
+    }
+
+    .midterm-language-grid {
+        grid-template-columns: 1fr;
+    }
+
     .about-content {
         display: grid;
         grid-template-columns: 1fr;

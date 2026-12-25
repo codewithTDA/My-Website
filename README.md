@@ -16,11 +16,26 @@ Configure these backend environment variables:
 
 - `MONGO_URI` — MongoDB connection string.
 - `JWT_SECRET` — secret used by the existing login endpoints.
-- `BLOG_ADMIN_KEY` — a long, unique private key required to create, edit, or delete posts from `publish-blog.html`. Keep it only in the backend `.env` file and do not commit it.
+- `BLOG_ADMIN_KEY` — a long, unique private key required to create, edit, or delete posts from `publish-blog.html` and publish question entries from the Public button on either question page. Keep it only in the backend `.env` file and do not commit it.
 - `FRONTEND_URL` — public frontend origin used by generated article links. The backend defaults to the correct hosted or local frontend URL.
 - `BACKEND_PUBLIC_URL` — public origin for API-hosted cover images. The backend defaults to the correct hosted or local URL.
 
 For the Render deployment, set `NODE_ENV=production`, `FRONTEND_URL=https://lownotes.vercel.app`, and `BACKEND_PUBLIC_URL=https://backend-c1r9.onrender.com` in the backend service's environment settings, then redeploy. Local development uses localhost defaults. Restart the backend after changing environment variables.
+
+### Mid-term questions
+
+The homepage links to separate English and Hindi question pages. Each page lists subject names; selecting a subject filters its published questions, and opening a question fetches its answer. The Public button opens an entry form protected by `BLOG_ADMIN_KEY`; it accepts a subject, question, optional summary, and answer, then publishes the question. The language is taken from the page where the form was opened.
+
+- `GET /api/ictanswer?language=en` — published English question summaries.
+- `GET /api/ictanswer?language=hi` — published Hindi question summaries.
+- `GET /api/ictanswer/subjects?language=en` — English question subjects and suggested subjects.
+- `GET /api/ictanswer/subjects?language=hi` — Hindi question subjects and suggested subjects.
+- `GET /api/ictanswer/:slug?language=en` — one published English question and answer.
+- `GET /api/ictanswer/:slug?language=hi` — one published Hindi question and answer.
+- Add `&subject=...` to the listing endpoint to filter to one subject.
+- `POST /api/admin/ictanswer` — add a published question; requires the `x-admin-key` header.
+
+The existing question seed data is English Contract Act material only. Hindi questions must be added through the Hindi page's form, and additional subjects can be selected or entered in either form. The question number is unique within each language and subject. Run `npm run seed:ict-answers` after deploying the schema change to synchronize the MongoDB indexes and update the existing English seed records.
 
 ### Blog API
 
