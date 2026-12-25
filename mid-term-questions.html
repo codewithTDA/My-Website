@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
     <link rel="stylesheet" href="css/blog.css">
     <link rel="stylesheet" href="css/midterm-questions.css">
 </head>
@@ -48,14 +49,36 @@
                 Short summary <span class="optional-label">(optional)</span>
                 <textarea name="summary" rows="2" maxlength="500"></textarea>
             </label>
-            <label>
-                Answer
-                <textarea name="answer" rows="8" maxlength="40000" required></textarea>
-            </label>
+            <div class="editor-field question-answer-field">
+                <span id="question-answer-label" class="editor-label">Answer</span>
+                <div id="question-answer-editor" aria-labelledby="question-answer-label"></div>
+            </div>
             <p id="question-form-message" class="question-form-message" role="status" aria-live="polite"></p>
             <div class="question-form-actions">
                 <button type="button" class="secondary-button" data-close-question-form>Cancel</button>
                 <button type="submit">Publish question</button>
+                <button id="delete-edit-question" type="button" class="danger-button" hidden>Delete question</button>
+            </div>
+        </form>
+    </dialog>
+    <dialog id="question-delete-dialog" class="question-dialog" aria-labelledby="question-delete-title">
+        <form id="question-delete-form" class="question-form question-delete-form">
+            <div class="question-form-heading">
+                <div>
+                    <p class="eyebrow">PUBLIC QUESTION ENTRY</p>
+                    <h2 id="question-delete-title">Delete question?</h2>
+                </div>
+                <button type="button" class="dialog-close" data-close-question-delete aria-label="Close dialog">×</button>
+            </div>
+            <p id="question-delete-description" class="question-form-intro">This question will be permanently deleted.</p>
+            <label>
+                Admin key
+                <input name="adminKey" type="password" autocomplete="current-password" required>
+            </label>
+            <p id="question-delete-message" class="question-form-message" role="status" aria-live="polite"></p>
+            <div class="question-form-actions">
+                <button type="button" class="secondary-button" data-close-question-delete>Cancel</button>
+                <button type="submit" class="danger-button">Delete question</button>
             </div>
         </form>
     </dialog>
@@ -87,6 +110,7 @@
         <p>Clear notes for curious minds.</p>
     </footer>
     <script src="js/api-config.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script src="js/midterm-questions.js"></script>
 </body>
 </html>

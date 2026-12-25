@@ -9,6 +9,14 @@ function appendAnswerParagraphs(container, text) {
     });
 }
 
+function appendAnswerContent(container, content) {
+    if (/<(?:h2|h3|p|strong|em|u|s|ol|ul|li|blockquote|a|br)(?:\s|>|\/)/i.test(content)) {
+        container.insertAdjacentHTML('beforeend', content);
+        return;
+    }
+    appendAnswerParagraphs(container, content);
+}
+
 async function loadAnswer() {
     const slug = new URLSearchParams(window.location.search).get('slug');
     if (!slug) {
@@ -27,7 +35,7 @@ async function loadAnswer() {
         document.getElementById('question-number').textContent = `QUESTION ${answer.questionNumber}`;
         document.getElementById('question-title').textContent = answer.question;
         document.getElementById('question-summary').textContent = answer.summary;
-        appendAnswerParagraphs(document.getElementById('answer-body'), answer.answer);
+        appendAnswerContent(document.getElementById('answer-body'), answer.answer);
 
         const judgmentResults = document.getElementById('judgment-results');
         answer.landmarkJudgments.forEach((judgment) => {

@@ -70,24 +70,25 @@
 .midterm-empty p { margin: 0; color: var(--muted); }
 .midterm-empty[hidden] { display: none; }
 .question-dialog {
-    width: min(680px, calc(100% - 28px));
+    width: min(760px, calc(100% - 28px));
     max-height: min(90vh, 900px);
     padding: 0;
     border: 1px solid var(--line);
-    border-radius: 10px;
+    border-radius: 6px;
     color: var(--ink);
-    background: var(--paper);
+    background: #fff;
+    box-shadow: 0 18px 55px #121b1c30;
 }
 .question-dialog::backdrop { background: rgba(18, 27, 28, .62); }
-.question-form { display: grid; gap: 16px; padding: 28px; }
+.question-form { display: grid; gap: 20px; padding: 32px; }
 .question-form-heading { display: flex; align-items: start; justify-content: space-between; gap: 16px; }
 .question-form-heading .eyebrow { margin-bottom: 6px; }
 .question-form-heading h2 { margin: 0; font-size: 30px; }
 .question-form-intro { margin: -5px 0 0; color: var(--muted); font-size: 13px; }
-.question-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
+.question-form label { display: grid; gap: 7px; font-size: 13px; font-weight: 700; }
 .question-form input, .question-form select, .question-form textarea {
     width: 100%;
-    padding: 11px 12px;
+    padding: 12px 14px;
     border: 1px solid #d8d8d0;
     border-radius: 5px;
     background: #fff;
@@ -96,6 +97,10 @@
 }
 .question-form textarea { resize: vertical; }
 .question-form input:focus, .question-form select:focus, .question-form textarea:focus { outline: 2px solid #a64b3440; border-color: var(--accent); }
+.question-answer-field { gap: 7px; }
+#question-answer-editor { background: #fff; font: 400 16px/1.7 "DM Sans", sans-serif; }
+#question-answer-editor .ql-editor { min-height: 300px; }
+#question-answer-editor .ql-editor.ql-blank::before { color: #647274; font-style: normal; }
 .optional-label { color: var(--muted); font-weight: 400; }
 .dialog-close { padding: 3px 10px; background: transparent; color: var(--muted); font-size: 25px; }
 .dialog-close:hover { background: var(--soft); color: var(--ink); }
@@ -104,10 +109,11 @@
 .question-form-message[data-state="success"] { color: #176b3a; }
 .question-form-actions { display: flex; justify-content: end; gap: 10px; }
 .question-form-actions .secondary-button { color: var(--ink); }
+.question-delete-form .question-form-intro { margin: 0; overflow-wrap: anywhere; }
 @media (max-width: 760px) {
     .midterm-question summary { padding: 18px; }
     .midterm-answer { padding: 18px; }
     .midterm-question summary h3 { font-size: 18px; }
-    .question-form { padding: 20px; }
+    .question-form { padding: 24px; }
     .question-form-heading h2 { font-size: 25px; }
 }

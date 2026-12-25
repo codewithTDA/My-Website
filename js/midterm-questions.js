@@ -6,6 +6,9 @@ const copy = language === 'hi'
         noSubjectQuestions: 'इस विषय के लिए अभी कोई प्रश्न प्रकाशित नहीं है।',
         question: 'प्रश्न',
         answer: 'उत्तर',
+        answerPlaceholder: 'यहाँ उत्तर लिखें…',
+        answerRequired: 'कृपया उत्तर लिखें।',
+        answerTooLong: 'उत्तर 40,000 अक्षरों से छोटा होना चाहिए।',
         judgments: 'प्रमुख निर्णय',
         loadingAnswer: 'उत्तर लोड हो रहा है…',
         loadError: 'उत्तर लोड नहीं हो सका। कृपया फिर से खोलकर प्रयास करें।',
@@ -16,6 +19,12 @@ const copy = language === 'hi'
         published: 'प्रश्न सफलतापूर्वक प्रकाशित हुआ।',
         submitError: 'प्रश्न प्रकाशित नहीं हो सका। कृपया पुनः प्रयास करें।',
         editQuestion: 'संपादित करें',
+        deleteTitle: 'प्रश्न हटाएँ?',
+        confirmDelete: (question) => `क्या आप इस प्रश्न को हमेशा के लिए हटाना चाहते हैं? ${question}`,
+        deleting: 'प्रश्न हटाया जा रहा है…',
+        deleted: 'प्रश्न सफलतापूर्वक हटा दिया गया।',
+        deleteError: 'प्रश्न हटाया नहीं जा सका। कृपया पुनः प्रयास करें।',
+        deleteEndpointUnavailable: 'Delete API सर्वर पर उपलब्ध नहीं है। Backend को latest code के साथ restart/deploy करें।',
         addTitle: 'प्रश्न प्रकाशित करें',
         editTitle: 'प्रश्न संपादित करें',
         publishButton: 'प्रश्न प्रकाशित करें',
@@ -32,6 +41,9 @@ const copy = language === 'hi'
         noSubjectQuestions: 'No questions have been published for this subject yet.',
         question: 'QUESTION',
         answer: 'Answer',
+        answerPlaceholder: 'Write your answer here...',
+        answerRequired: 'Please write an answer.',
+        answerTooLong: 'The answer must be 40,000 characters or fewer.',
         judgments: 'Landmark judgments',
         loadingAnswer: 'Loading answer…',
         loadError: 'Unable to load this answer. Close and reopen the question to try again.',
@@ -42,6 +54,12 @@ const copy = language === 'hi'
         published: 'Question published successfully.',
         submitError: 'Unable to publish the question. Please try again.',
         editQuestion: 'Edit',
+        deleteTitle: 'Delete question?',
+        confirmDelete: (question) => `Permanently delete this question? ${question}`,
+        deleting: 'Deleting question…',
+        deleted: 'Question deleted successfully.',
+        deleteError: 'Unable to delete the question. Please try again.',
+        deleteEndpointUnavailable: 'The delete API is not available on the server. Restart/deploy the backend with the latest code.',
         addTitle: 'Add a public question',
         editTitle: 'Edit public question',
         publishButton: 'Publish question',
@@ -61,10 +79,31 @@ const filteredEmpty = document.getElementById('filtered-empty');
 const questionDialog = document.getElementById('question-dialog');
 const questionForm = document.getElementById('question-form');
 const questionFormMessage = document.getElementById('question-form-message');
+const deleteEditedQuestionButton = document.getElementById('delete-edit-question');
+const questionDeleteDialog = document.getElementById('question-delete-dialog');
+const questionDeleteForm = document.getElementById('question-delete-form');
+const questionDeleteMessage = document.getElementById('question-delete-message');
 const subjectSelect = document.getElementById('question-subject-options');
+const questionAnswerEditor = new Quill('#question-answer-editor', {
+    theme: 'snow',
+    placeholder: copy.answerPlaceholder,
+    modules: {
+        toolbar: [
+            [{ header: [2, 3, false] }],
+            ['bold', 'italic', 'underline', 'strike'],
+            [{ list: 'ordered' }],
+            ['blockquote', 'link'],
+            ['clean']
+        ]
+    }
+});
+questionAnswerEditor.root.setAttribute('aria-label', language === 'hi' ? 'उत्तर' : 'Answer');
+questionAnswerEditor.root.setAttribute('aria-required', 'true');
 let questions = [];
 let selectedSubject = '';
 let editingSlug = '';
+let editingQuestion = null;
+let deletingQuestion = null;
 
 function appendAnswerParagraphs(container, text) {
     text.split(/\n{2,}/).filter(Boolean).forEach((paragraphText) => {
@@ -72,6 +111,14 @@ function appendAnswerParagraphs(container, text) {
         paragraph.textContent = paragraphText;
         container.appendChild(paragraph);
     });
+}
+
+function appendAnswerContent(container, content) {
+    if (/<(?:h2|h3|p|strong|em|u|s|ol|ul|li|blockquote|a|br)(?:\s|>|\/)/i.test(content)) {
+        container.insertAdjacentHTML('beforeend', content);
+        return;
+    }
+    appendAnswerParagraphs(container, content);
 }
 
 function createJudgments(answer, container) {
@@ -117,7 +164,7 @@ async function loadAnswer(question, answerContainer) {
         const heading = document.createElement('h4');
         heading.textContent = copy.answer;
         answerContainer.appendChild(heading);
-        appendAnswerParagraphs(answerContainer, answer.answer);
+        appendAnswerContent(answerContainer, answer.answer);
         createJudgments(answer, answerContainer);
         answerContainer.dataset.loaded = 'true';
     } catch (error) {
@@ -166,21 +213,39 @@ function renderQuestion(question) {
 
 function resetFormForNewQuestion() {
     editingSlug = '';
+    editingQuestion = null;
+    deleteEditedQuestionButton.hidden = true;
+    deleteEditedQuestionButton.disabled = false;
     questionForm.elements.question.value = '';
     questionForm.elements.summary.value = '';
-    questionForm.elements.answer.value = '';
+    questionAnswerEditor.setContents([]);
     questionForm.elements.adminKey.value = '';
     document.getElementById('question-form-title').textContent = copy.addTitle;
     questionForm.querySelector('[type="submit"]').textContent = copy.publishButton;
     questionForm.querySelector('[type="submit"]').disabled = false;
 }
 
+function beginDeleteQuestion(question) {
+    deletingQuestion = question;
+    questionDeleteForm.elements.adminKey.value = '';
+    document.getElementById('question-delete-title').textContent = copy.deleteTitle;
+    document.getElementById('question-delete-description').textContent = copy.confirmDelete(question.question);
+    questionDeleteMessage.textContent = '';
+    questionDeleteMessage.removeAttribute('data-state');
+    questionDeleteForm.querySelector('[type="submit"]').disabled = false;
+    questionDeleteDialog.showModal();
+    questionDeleteForm.elements.adminKey.focus();
+}
+
 async function loadQuestionForEditing(question, editButton) {
     editingSlug = question.slug;
+    editingQuestion = question;
+    deleteEditedQuestionButton.hidden = false;
+    deleteEditedQuestionButton.disabled = true;
     questionForm.elements.subject.value = question.subject || 'Indian Contract Act, 1872';
     questionForm.elements.question.value = question.question;
     questionForm.elements.summary.value = question.summary || '';
-    questionForm.elements.answer.value = '';
+    questionAnswerEditor.setContents([]);
     questionForm.elements.adminKey.value = '';
     document.getElementById('question-form-title').textContent = copy.editTitle;
     questionForm.querySelector('[type="submit"]').textContent = copy.saveButton;
@@ -202,7 +267,7 @@ async function loadQuestionForEditing(question, editButton) {
         questionForm.elements.subject.value = answer.subject || question.subject || 'Indian Contract Act, 1872';
         questionForm.elements.question.value = answer.question;
         questionForm.elements.summary.value = answer.summary || '';
-        questionForm.elements.answer.value = answer.answer;
+        questionAnswerEditor.root.innerHTML = answer.answer;
         questionFormMessage.textContent = '';
         questionFormMessage.removeAttribute('data-state');
         questionForm.querySelector('[type="submit"]').disabled = false;
@@ -212,6 +277,7 @@ async function loadQuestionForEditing(question, editButton) {
         questionFormMessage.dataset.state = 'error';
     } finally {
         editButton.disabled = false;
+        deleteEditedQuestionButton.disabled = false;
     }
 }
 
@@ -316,8 +382,74 @@ document.querySelectorAll('[data-close-question-form]').forEach((button) => {
     button.addEventListener('click', () => questionDialog.close());
 });
 
+document.querySelectorAll('[data-close-question-delete]').forEach((button) => {
+    button.addEventListener('click', () => questionDeleteDialog.close());
+});
+
+deleteEditedQuestionButton.addEventListener('click', () => {
+    if (editingQuestion) beginDeleteQuestion(editingQuestion);
+});
+
 questionDialog.addEventListener('click', (event) => {
     if (event.target === questionDialog) questionDialog.close();
+});
+
+questionDeleteDialog.addEventListener('click', (event) => {
+    if (event.target === questionDeleteDialog) questionDeleteDialog.close();
+});
+
+questionDeleteDialog.addEventListener('close', () => {
+    questionDeleteForm.elements.adminKey.value = '';
+    deletingQuestion = null;
+});
+
+questionDeleteForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!deletingQuestion) {
+        questionDeleteMessage.textContent = copy.deleteError;
+        questionDeleteMessage.dataset.state = 'error';
+        return;
+    }
+
+    const adminKey = questionDeleteForm.elements.adminKey.value.trim();
+    const submitButton = questionDeleteForm.querySelector('[type="submit"]');
+    submitButton.disabled = true;
+    questionDeleteMessage.textContent = copy.deleting;
+    questionDeleteMessage.dataset.state = 'pending';
+
+    try {
+        const deletedSlug = deletingQuestion.slug;
+        const response = await fetch(
+            `${window.API_BASE_URL}/admin/ictanswer/${encodeURIComponent(deletedSlug)}`,
+            {
+                method: 'DELETE',
+                headers: { 'x-admin-key': adminKey }
+            }
+        );
+        let payload;
+        try {
+            payload = JSON.parse(await response.text());
+        } catch {
+            throw new Error(copy.deleteEndpointUnavailable);
+        }
+        if (!response.ok) {
+            throw new Error(payload.message || copy.deleteError);
+        }
+
+        questionDeleteMessage.textContent = copy.deleted;
+        questionDeleteMessage.dataset.state = 'success';
+        questionDeleteDialog.close();
+        if (editingSlug === deletedSlug) {
+            questionDialog.close();
+            resetFormForNewQuestion();
+        }
+        await loadQuestions();
+    } catch (error) {
+        questionDeleteMessage.textContent = error instanceof Error ? error.message : copy.deleteError;
+        questionDeleteMessage.dataset.state = 'error';
+    } finally {
+        submitButton.disabled = false;
+    }
 });
 
 questionForm.addEventListener('submit', async (event) => {
@@ -325,9 +457,20 @@ questionForm.addEventListener('submit', async (event) => {
     const formData = new FormData(questionForm);
     const adminKey = formData.get('adminKey').trim();
     const subject = formData.get('subject').trim();
+    const answer = questionAnswerEditor.root.innerHTML.trim();
     const submitButton = questionForm.querySelector('[type="submit"]');
     const isEditing = Boolean(editingSlug);
     let saved = false;
+    if (!questionAnswerEditor.getText().trim()) {
+        questionFormMessage.textContent = copy.answerRequired;
+        questionFormMessage.dataset.state = 'error';
+        return;
+    }
+    if (answer.length > 40000) {
+        questionFormMessage.textContent = copy.answerTooLong;
+        questionFormMessage.dataset.state = 'error';
+        return;
+    }
     submitButton.disabled = true;
     questionFormMessage.textContent = isEditing ? copy.updating : copy.submitting;
     questionFormMessage.dataset.state = 'pending';
@@ -347,7 +490,7 @@ questionForm.addEventListener('submit', async (event) => {
                 subject,
                 question: formData.get('question').trim(),
                 summary: formData.get('summary').trim(),
-                answer: formData.get('answer').trim()
+                answer
             })
         });
         const payload = await response.json();
@@ -364,7 +507,7 @@ questionForm.addEventListener('submit', async (event) => {
         } else {
             questionForm.elements.question.value = '';
             questionForm.elements.summary.value = '';
-            questionForm.elements.answer.value = '';
+            questionAnswerEditor.setContents([]);
             questionFormMessage.textContent = copy.published;
             questionFormMessage.dataset.state = 'success';
         }
