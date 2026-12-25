@@ -33,6 +33,7 @@
     background: #fff;
 }
 .midterm-question[hidden] { display: none; }
+.midterm-question > details { overflow: hidden; }
 .midterm-question summary {
     display: grid;
     grid-template-columns: 1fr auto;
@@ -50,7 +51,7 @@
     content: "+";
     font-size: 24px;
 }
-.midterm-question[open] summary::after { content: "−"; }
+.midterm-question details[open] summary::after { content: "−"; }
 .midterm-question summary:hover { background: #fcfaf6; }
 .midterm-question-number { color: var(--accent); font-size: 11px; font-weight: 700; letter-spacing: .1em; }
 .midterm-question summary h3 { grid-column: 1; margin: 0; font-size: 21px; }
@@ -63,6 +64,8 @@
 .midterm-answer h4 { margin: 24px 0 12px; font: 700 17px "Playfair Display", serif; }
 .midterm-answer .judgment-card { margin-top: 10px; }
 .midterm-answer .notice { margin: 0; }
+.question-actions { display: flex; justify-content: end; padding: 0 24px 14px; }
+.edit-question { padding: 7px 12px; font-size: 12px; }
 .midterm-empty { padding: 26px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; }
 .midterm-empty p { margin: 0; color: var(--muted); }
 .midterm-empty[hidden] { display: none; }
@@ -82,7 +85,7 @@
 .question-form-heading h2 { margin: 0; font-size: 30px; }
 .question-form-intro { margin: -5px 0 0; color: var(--muted); font-size: 13px; }
 .question-form label { display: grid; gap: 6px; font-size: 13px; font-weight: 700; }
-.question-form input, .question-form textarea {
+.question-form input, .question-form select, .question-form textarea {
     width: 100%;
     padding: 11px 12px;
     border: 1px solid #d8d8d0;
@@ -92,7 +95,7 @@
     font: 400 14px/1.6 "DM Sans", sans-serif;
 }
 .question-form textarea { resize: vertical; }
-.question-form input:focus, .question-form textarea:focus { outline: 2px solid #a64b3440; border-color: var(--accent); }
+.question-form input:focus, .question-form select:focus, .question-form textarea:focus { outline: 2px solid #a64b3440; border-color: var(--accent); }
 .optional-label { color: var(--muted); font-weight: 400; }
 .dialog-close { padding: 3px 10px; background: transparent; color: var(--muted); font-size: 25px; }
 .dialog-close:hover { background: var(--soft); color: var(--ink); }

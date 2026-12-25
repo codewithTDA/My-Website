@@ -24,7 +24,7 @@ For the Render deployment, set `NODE_ENV=production`, `FRONTEND_URL=https://lown
 
 ### Mid-term questions
 
-The homepage links to separate English and Hindi question pages. Each page lists subject names; selecting a subject filters its published questions, and opening a question fetches its answer. The Public button opens an entry form protected by `BLOG_ADMIN_KEY`; it accepts a subject, question, optional summary, and answer, then publishes the question. The language is taken from the page where the form was opened.
+The homepage links to separate English and Hindi question pages. Each page lists subject names; selecting a subject filters its published questions, and opening a question fetches its answer. The Public button opens a form protected by `BLOG_ADMIN_KEY` to publish a question. Each question also has an Edit action that uses the same protected form to update its subject, question, summary, or answer. The language is taken from the page where the form was opened.
 
 - `GET /api/ictanswer?language=en` — published English question summaries.
 - `GET /api/ictanswer?language=hi` — published Hindi question summaries.
@@ -34,8 +34,9 @@ The homepage links to separate English and Hindi question pages. Each page lists
 - `GET /api/ictanswer/:slug?language=hi` — one published Hindi question and answer.
 - Add `&subject=...` to the listing endpoint to filter to one subject.
 - `POST /api/admin/ictanswer` — add a published question; requires the `x-admin-key` header.
+- `PUT /api/admin/ictanswer/:slug` — edit a published question; requires the `x-admin-key` header.
 
-The existing question seed data is English Contract Act material only. Hindi questions must be added through the Hindi page's form, and additional subjects can be selected or entered in either form. The question number is unique within each language and subject. Run `npm run seed:ict-answers` after deploying the schema change to synchronize the MongoDB indexes and update the existing English seed records.
+The existing question seed data is English Contract Act material only. Hindi questions must be added through the Hindi page's form. The subject dropdown uses the same subject list shown on the page. The question number is unique within each language and subject. Run `npm run seed:ict-answers` after deploying the schema change to synchronize the MongoDB indexes and update the existing English seed records.
 
 ### Blog API
 

@@ -36,8 +36,9 @@
             </label>
             <label>
                 Subject
-                <input name="subject" type="text" list="question-subject-options" maxlength="120" placeholder="Choose or enter a subject" required>
-                <datalist id="question-subject-options"></datalist>
+                <select name="subject" id="question-subject-options" required>
+                    <option value="">Select a subject</option>
+                </select>
             </label>
             <label>
                 Question
