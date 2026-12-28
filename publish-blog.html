@@ -54,6 +54,15 @@
                 <span class="editor-label">Article content</span>
                 <div id="article-editor" aria-label="Article content editor"></div>
             </div>
+            <label>
+                Article PDF <span class="field-help">Optional; PDF up to 15 MB</span>
+                <input id="article-pdf-file" name="articlePdf" type="file" accept="application/pdf,.pdf">
+            </label>
+            <p id="article-pdf-current" class="article-pdf-current field-help" hidden></p>
+            <label id="remove-article-pdf-wrap" class="remove-article-pdf" hidden>
+                <input name="removeArticlePdf" type="checkbox">
+                <span>Remove current PDF</span>
+            </label>
             <div class="admin-actions">
                 <button id="submit-article" type="submit">Publish article <span aria-hidden="true">→</span></button>
                 <button id="cancel-edit" class="secondary-button" type="button" hidden>Cancel edit</button>
@@ -77,5 +86,6 @@
     <script src="js/blog-common.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script src="js/blog-admin.js"></script>
+    <script src="js/no-copy.js"></script>
 </body>
 </html>

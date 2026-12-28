@@ -139,6 +139,21 @@ button:hover { background: var(--accent-dark); }
 .article-body { min-width: 0; font-size: 17px; line-height: 1.9; }
 .article-body p { margin: 0 0 24px; }
 .article-body h2 { margin: 44px 0 16px; font-size: 30px; scroll-margin-top: 20px; }
+.article-pdf { margin-top: 44px; }
+.article-pdf h2 { margin: 0 0 16px; font-size: 26px; }
+.article-pdf iframe {
+    display: block;
+    width: 100%;
+    height: min(72vh, 760px);
+    min-height: 360px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #f4f1eb;
+}
+.article-pdf-current { margin: -12px 0 0; overflow-wrap: anywhere; }
+.article-pdf-current a { color: var(--accent); }
+.publish-form .remove-article-pdf { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.publish-form .remove-article-pdf input { width: auto; padding: 0; border: 0; accent-color: var(--accent); }
 .related-section { padding-top: 0; }
 .related-section h2 { margin-bottom: 24px; }
 .question-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }

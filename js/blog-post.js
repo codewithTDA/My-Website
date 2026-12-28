@@ -62,6 +62,21 @@ function appendArticleContent(body) {
     }
 }
 
+function appendArticlePdf(post) {
+    if (!post.articlePdfUrl) return;
+
+    const section = document.createElement('section');
+    section.className = 'article-pdf';
+    const heading = document.createElement('h2');
+    heading.textContent = 'Attached PDF';
+    const viewer = document.createElement('iframe');
+    viewer.src = `${post.articlePdfUrl}#toolbar=0&navpanes=0`;
+    viewer.title = post.articlePdfName || 'Article PDF viewer';
+    viewer.loading = 'lazy';
+    section.append(heading, viewer);
+    document.getElementById('article-body').appendChild(section);
+}
+
 async function loadArticle() {
     if (!slug) {
         articleMessage.textContent = 'No article was selected. Return to the article list to choose one.';
@@ -89,6 +104,7 @@ async function loadArticle() {
             cover.hidden = false;
         }
         appendArticleContent(post.body);
+        appendArticlePdf(post);
         articleElement.hidden = false;
         articleMessage.hidden = true;
 

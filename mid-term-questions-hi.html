@@ -53,6 +53,15 @@
                 <span id="question-answer-label" class="editor-label">उत्तर</span>
                 <div id="question-answer-editor" aria-labelledby="question-answer-label"></div>
             </div>
+            <label>
+                उत्तर का PDF <span class="optional-label">(वैकल्पिक, अधिकतम 15 MB)</span>
+                <input name="answerPdf" type="file" accept="application/pdf,.pdf">
+            </label>
+            <p id="question-pdf-current" class="question-pdf-current" hidden></p>
+            <label id="question-pdf-remove-wrap" class="question-pdf-remove" hidden>
+                <input name="removeAnswerPdf" type="checkbox">
+                <span id="question-pdf-remove-label"></span>
+            </label>
             <p id="question-form-message" class="question-form-message" role="status" aria-live="polite"></p>
             <div class="question-form-actions">
                 <button type="button" class="secondary-button" data-close-question-form>रद्द करें</button>
@@ -112,5 +121,6 @@
     <script src="js/api-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script src="js/midterm-questions.js"></script>
+    <script src="js/no-copy.js"></script>
 </body>
 </html>

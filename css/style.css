@@ -512,6 +512,130 @@ footer {
     padding: 20px;
 }
 
+.new-year-dialog {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    width: min(440px, calc(100% - 32px));
+    max-width: none;
+    max-height: calc(100% - 32px);
+    padding: 0;
+    overflow: visible;
+    border: 0;
+    border-radius: 20px;
+    color: #fff7df;
+    background: transparent;
+}
+
+.new-year-dialog::backdrop {
+    background: rgba(5, 11, 22, .78);
+    backdrop-filter: blur(5px);
+}
+
+.new-year-card {
+    position: relative;
+    overflow: hidden;
+    padding: 44px 30px 28px;
+    border: 1px solid #d5ad61;
+    border-radius: 20px;
+    background:
+        radial-gradient(ellipse at 50% -20%, rgba(86, 103, 128, .75), transparent 58%),
+        linear-gradient(145deg, #26354c, #111b2c 72%);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, .48), inset 0 0 35px rgba(243, 207, 117, .08);
+    text-align: center;
+}
+
+.new-year-card::before,
+.new-year-card::after {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #f3cf75;
+    box-shadow: 42px 25px 0 #f9e6ad, -38px 64px 0 #c89748, 96px 95px 0 #f3cf75;
+    content: "";
+    opacity: .8;
+}
+
+.new-year-card::before { top: 24px; left: 36px; }
+.new-year-card::after { right: 38px; bottom: 76px; transform: scale(.7); }
+
+.new-year-close {
+    position: absolute;
+    z-index: 1;
+    top: 10px;
+    right: 13px;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, .24);
+    border-radius: 50%;
+    color: #fff7df;
+    background: rgba(255, 255, 255, .08);
+    font: 400 26px/1 "Poppins", sans-serif;
+    cursor: pointer;
+}
+
+.new-year-close:hover { background: rgba(255, 255, 255, .18); }
+.new-year-spark { position: absolute; color: #ffd879; pointer-events: none; }
+.new-year-spark-one { top: 66px; left: 24px; font-size: 21px; }
+.new-year-spark-two { top: 96px; right: 26px; font-size: 25px; }
+.new-year-spark-three { right: 48px; bottom: 91px; font-size: 18px; }
+.new-year-eyebrow {
+    display: inline-block;
+    margin-bottom: 15px;
+    color: #f3cf75;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: .2em;
+}
+
+.new-year-card h1 {
+    margin: 0;
+    color: #fff7df;
+    font: 600 clamp(28px, 7vw, 37px)/1.15 Georgia, serif;
+}
+
+.new-year-year {
+    margin: 4px 0 10px;
+    color: #ffd879;
+    font: 800 clamp(58px, 13vw, 76px)/1 "Poppins", sans-serif;
+    letter-spacing: .08em;
+    text-shadow: 0 4px 24px rgba(243, 207, 117, .2);
+}
+
+.new-year-message { margin: 0 0 19px; color: #e5e9f1; font-size: 14px; }
+.new-year-timer { margin: 0 0 8px; color: #ffe3a2; font-size: 10px; letter-spacing: .12em; }
+.new-year-progress { height: 3px; margin-bottom: 20px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, .16); }
+.new-year-progress span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: left;
+    background: linear-gradient(90deg, #c89748, #fff0b7);
+    animation: new-year-countdown 5s linear forwards;
+}
+
+.new-year-continue {
+    padding: 10px 21px;
+    border: 0;
+    border-radius: 24px;
+    color: #251b0c;
+    background: linear-gradient(90deg, #f3cf75, #fff0b7);
+    font: 700 12px "Poppins", sans-serif;
+    cursor: pointer;
+}
+
+.new-year-continue:hover { filter: brightness(1.06); }
+
+@keyframes new-year-countdown {
+    to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .new-year-progress span { animation: none; transform: scaleX(0); }
+}
+
 @media (max-width:1024px) {
     header {
         padding: 20px 5%;

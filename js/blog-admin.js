@@ -9,6 +9,9 @@ const coverImageFile = document.getElementById('cover-image-file');
 const coverImageUrl = publishForm.elements.namedItem('imageUrl');
 const coverImagePreview = document.getElementById('cover-image-preview');
 const coverImageName = document.getElementById('cover-image-name');
+const articlePdfFile = document.getElementById('article-pdf-file');
+const currentArticlePdf = document.getElementById('article-pdf-current');
+const removeArticlePdfWrap = document.getElementById('remove-article-pdf-wrap');
 const draftStorageKey = 'legalnotes-blog-draft-v1';
 const articleEditor = new Quill('#article-editor', {
     theme: 'snow',
@@ -60,6 +63,22 @@ function showCoverPreview(url, name) {
     coverImageName.textContent = name || '';
 }
 
+function showArticlePdf(url, name) {
+    currentArticlePdf.replaceChildren();
+    currentArticlePdf.hidden = !url;
+    removeArticlePdfWrap.hidden = !url;
+    publishForm.elements.namedItem('removeArticlePdf').checked = false;
+    if (!url) return;
+
+    currentArticlePdf.append(document.createTextNode('Current article PDF: '));
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = name || 'PDF';
+    currentArticlePdf.appendChild(link);
+}
+
 function coverPreviewUrl(imageUrl) {
     if (imageUrl.startsWith('/uploads/blog-images/')) {
         const backendOrigin = window.BACKEND_PUBLIC_URL ||
@@ -75,6 +94,7 @@ function resetArticleForm() {
     adminKeyInput.value = adminKey;
     articleEditor.setText('');
     showCoverPreview('', '');
+    showArticlePdf('', '');
 }
 
 function getArticlePayload() {
@@ -98,6 +118,11 @@ function toMultipartPayload(payload) {
     multipart.append('imageUrl', payload.imageUrl);
     multipart.append('tags', JSON.stringify(payload.tags));
     if (coverImageFile.files[0]) multipart.append('image', coverImageFile.files[0]);
+    if (articlePdfFile.files[0]) multipart.append('articlePdf', articlePdfFile.files[0]);
+    multipart.append(
+        'removeArticlePdf',
+        publishForm.elements.namedItem('removeArticlePdf').checked ? 'true' : 'false'
+    );
     return multipart;
 }
 
@@ -224,7 +249,10 @@ function beginEdit(post) {
     coverImageUrl.value = post.storedImageUrl || post.imageUrl || '';
     publishForm.elements.namedItem('tags').value = (post.tags || []).join(', ');
     coverImageFile.value = '';
+    articlePdfFile.value = '';
+    publishForm.elements.namedItem('removeArticlePdf').checked = false;
     showCoverPreview(post.imageUrl || '', '');
+    showArticlePdf(post.articlePdfUrl || '', post.articlePdfName || '');
     articleEditor.root.innerHTML = post.body || '';
     setEditMode(true);
     showMessage(publishMessage, `Editing “${post.title}”.`);
@@ -260,6 +288,7 @@ coverImageUrl.addEventListener('change', () => {
     if (coverImageFile.files[0]) coverImageFile.value = '';
     showCoverPreview(coverPreviewUrl(coverImageUrl.value), '');
 });
+articlePdfFile.addEventListener('change', scheduleDraftSave);
 
 cancelEditButton.addEventListener('click', () => {
     editingId = null;

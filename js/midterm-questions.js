@@ -6,6 +6,10 @@ const copy = language === 'hi'
         noSubjectQuestions: 'इस विषय के लिए अभी कोई प्रश्न प्रकाशित नहीं है।',
         question: 'प्रश्न',
         answer: 'उत्तर',
+        attachedPdf: 'संलग्न PDF',
+        currentPdf: 'मौजूदा PDF: ',
+        removePdf: 'मौजूदा PDF हटाएँ',
+        pdfViewerTitle: 'उत्तर PDF दर्शक',
         answerPlaceholder: 'यहाँ उत्तर लिखें…',
         answerRequired: 'कृपया उत्तर लिखें।',
         answerTooLong: 'उत्तर 40,000 अक्षरों से छोटा होना चाहिए।',
@@ -41,6 +45,10 @@ const copy = language === 'hi'
         noSubjectQuestions: 'No questions have been published for this subject yet.',
         question: 'QUESTION',
         answer: 'Answer',
+        attachedPdf: 'Attached PDF',
+        currentPdf: 'Current PDF: ',
+        removePdf: 'Remove current PDF',
+        pdfViewerTitle: 'Answer PDF viewer',
         answerPlaceholder: 'Write your answer here...',
         answerRequired: 'Please write an answer.',
         answerTooLong: 'The answer must be 40,000 characters or fewer.',
@@ -84,6 +92,9 @@ const questionDeleteDialog = document.getElementById('question-delete-dialog');
 const questionDeleteForm = document.getElementById('question-delete-form');
 const questionDeleteMessage = document.getElementById('question-delete-message');
 const subjectSelect = document.getElementById('question-subject-options');
+const currentPdfMessage = document.getElementById('question-pdf-current');
+const removePdfLabel = document.getElementById('question-pdf-remove-wrap');
+document.getElementById('question-pdf-remove-label').textContent = copy.removePdf;
 const questionAnswerEditor = new Quill('#question-answer-editor', {
     theme: 'snow',
     placeholder: copy.answerPlaceholder,
@@ -119,6 +130,37 @@ function appendAnswerContent(container, content) {
         return;
     }
     appendAnswerParagraphs(container, content);
+}
+
+function showCurrentPdf(url, name) {
+    currentPdfMessage.replaceChildren();
+    currentPdfMessage.hidden = !url;
+    removePdfLabel.hidden = !url;
+    questionForm.elements.removeAnswerPdf.checked = false;
+    if (!url) return;
+
+    currentPdfMessage.append(document.createTextNode(copy.currentPdf));
+    const link = document.createElement('a');
+    link.href = url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = name || 'PDF';
+    currentPdfMessage.appendChild(link);
+}
+
+function appendAnswerPdf(answer, container) {
+    if (!answer.answerPdfUrl) return;
+
+    const section = document.createElement('section');
+    section.className = 'midterm-answer-pdf';
+    const heading = document.createElement('h4');
+    heading.textContent = copy.attachedPdf;
+    const viewer = document.createElement('iframe');
+    viewer.src = `${answer.answerPdfUrl}#toolbar=0&navpanes=0`;
+    viewer.title = answer.answerPdfName || copy.pdfViewerTitle;
+    viewer.loading = 'lazy';
+    section.append(heading, viewer);
+    container.appendChild(section);
 }
 
 function createJudgments(answer, container) {
@@ -165,6 +207,7 @@ async function loadAnswer(question, answerContainer) {
         heading.textContent = copy.answer;
         answerContainer.appendChild(heading);
         appendAnswerContent(answerContainer, answer.answer);
+        appendAnswerPdf(answer, answerContainer);
         createJudgments(answer, answerContainer);
         answerContainer.dataset.loaded = 'true';
     } catch (error) {
@@ -218,6 +261,8 @@ function resetFormForNewQuestion() {
     deleteEditedQuestionButton.disabled = false;
     questionForm.elements.question.value = '';
     questionForm.elements.summary.value = '';
+    questionForm.elements.answerPdf.value = '';
+    showCurrentPdf('', '');
     questionAnswerEditor.setContents([]);
     questionForm.elements.adminKey.value = '';
     document.getElementById('question-form-title').textContent = copy.addTitle;
@@ -245,6 +290,8 @@ async function loadQuestionForEditing(question, editButton) {
     questionForm.elements.subject.value = question.subject || 'Indian Contract Act, 1872';
     questionForm.elements.question.value = question.question;
     questionForm.elements.summary.value = question.summary || '';
+    questionForm.elements.answerPdf.value = '';
+    showCurrentPdf('', '');
     questionAnswerEditor.setContents([]);
     questionForm.elements.adminKey.value = '';
     document.getElementById('question-form-title').textContent = copy.editTitle;
@@ -268,6 +315,7 @@ async function loadQuestionForEditing(question, editButton) {
         questionForm.elements.question.value = answer.question;
         questionForm.elements.summary.value = answer.summary || '';
         questionAnswerEditor.root.innerHTML = answer.answer;
+        showCurrentPdf(answer.answerPdfUrl, answer.answerPdfName);
         questionFormMessage.textContent = '';
         questionFormMessage.removeAttribute('data-state');
         questionForm.querySelector('[type="submit"]').disabled = false;
@@ -471,6 +519,15 @@ questionForm.addEventListener('submit', async (event) => {
         questionFormMessage.dataset.state = 'error';
         return;
     }
+    formData.delete('answerPdf');
+    const answerPdf = questionForm.elements.answerPdf.files[0];
+    if (answerPdf) formData.append('answerPdf', answerPdf);
+    formData.set('language', language);
+    formData.set('answer', answer);
+    formData.set(
+        'removeAnswerPdf',
+        questionForm.elements.removeAnswerPdf.checked ? 'true' : 'false'
+    );
     submitButton.disabled = true;
     questionFormMessage.textContent = isEditing ? copy.updating : copy.submitting;
     questionFormMessage.dataset.state = 'pending';
@@ -481,17 +538,8 @@ questionForm.addEventListener('submit', async (event) => {
             : `${window.API_BASE_URL}/admin/ictanswer`;
         const response = await fetch(endpoint, {
             method: isEditing ? 'PUT' : 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                'x-admin-key': adminKey
-            },
-            body: JSON.stringify({
-                language,
-                subject,
-                question: formData.get('question').trim(),
-                summary: formData.get('summary').trim(),
-                answer
-            })
+            headers: { 'x-admin-key': adminKey },
+            body: formData
         });
         const payload = await response.json();
         if (!response.ok) {
@@ -502,11 +550,15 @@ questionForm.addEventListener('submit', async (event) => {
         selectedSubject = subject;
         saved = true;
         if (isEditing) {
+            questionForm.elements.answerPdf.value = '';
+            showCurrentPdf(payload.question.answerPdfUrl, payload.question.answerPdfName);
             questionFormMessage.textContent = copy.updated;
             questionFormMessage.dataset.state = 'success';
         } else {
             questionForm.elements.question.value = '';
             questionForm.elements.summary.value = '';
+            questionForm.elements.answerPdf.value = '';
+            showCurrentPdf('', '');
             questionAnswerEditor.setContents([]);
             questionFormMessage.textContent = copy.published;
             questionFormMessage.dataset.state = 'success';

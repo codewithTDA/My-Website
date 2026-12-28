@@ -64,6 +64,18 @@
 .midterm-answer h4 { margin: 24px 0 12px; font: 700 17px "Playfair Display", serif; }
 .midterm-answer .judgment-card { margin-top: 10px; }
 .midterm-answer .notice { margin: 0; }
+.midterm-answer-pdf { margin-top: 24px; }
+.midterm-answer-pdf h4 { margin-top: 0; }
+.midterm-answer-pdf iframe {
+    display: block;
+    width: 100%;
+    height: min(72vh, 760px);
+    min-height: 360px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #f5f5f2;
+}
+.midterm-answer-pdf a { display: inline-block; margin-top: 8px; }
 .question-actions { display: flex; justify-content: end; padding: 0 24px 14px; }
 .edit-question { padding: 7px 12px; font-size: 12px; }
 .midterm-empty { padding: 26px; border: 1px dashed var(--line); border-radius: 8px; text-align: center; }
@@ -97,6 +109,10 @@
 }
 .question-form textarea { resize: vertical; }
 .question-form input:focus, .question-form select:focus, .question-form textarea:focus { outline: 2px solid #a64b3440; border-color: var(--accent); }
+.question-form .question-pdf-current { margin: -12px 0 0; color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.question-form .question-pdf-current a { color: var(--accent); }
+.question-form .question-pdf-remove { display: flex; align-items: center; gap: 8px; font-weight: 400; }
+.question-form .question-pdf-remove input { width: auto; padding: 0; border: 0; accent-color: var(--accent); }
 .question-answer-field { gap: 7px; }
 #question-answer-editor { background: #fff; font: 400 16px/1.7 "DM Sans", sans-serif; }
 #question-answer-editor .ql-editor { min-height: 300px; }

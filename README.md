@@ -24,7 +24,7 @@ For the Render deployment, set `NODE_ENV=production`, `FRONTEND_URL=https://lown
 
 ### Mid-term questions
 
-The homepage links to separate English and Hindi question pages. Each page lists subject names; selecting a subject filters its published questions, and opening a question fetches its answer. The Public button opens a form protected by `BLOG_ADMIN_KEY` to publish a question. Each question also has an Edit action that uses the same protected form to update its subject, question, summary, or answer. The language is taken from the page where the form was opened.
+The homepage links to separate English and Hindi question pages. Each page lists subject names; selecting a subject filters its published questions, and opening a question fetches its answer. The Public button opens a form protected by `BLOG_ADMIN_KEY` to publish a question. Each question also has an Edit action that uses the same protected form to update its subject, question, summary, answer, or optional PDF attachment. Attached PDFs are displayed in an inline viewer beneath the answer. The language is taken from the page where the form was opened.
 
 - `GET /api/ictanswer?language=en` — published English question summaries.
 - `GET /api/ictanswer?language=hi` — published Hindi question summaries.
@@ -33,8 +33,8 @@ The homepage links to separate English and Hindi question pages. Each page lists
 - `GET /api/ictanswer/:slug?language=en` — one published English question and answer.
 - `GET /api/ictanswer/:slug?language=hi` — one published Hindi question and answer.
 - Add `&subject=...` to the listing endpoint to filter to one subject.
-- `POST /api/admin/ictanswer` — add a published question; requires the `x-admin-key` header.
-- `PUT /api/admin/ictanswer/:slug` — edit a published question; requires the `x-admin-key` header.
+- `POST /api/admin/ictanswer` — add a published question; requires the `x-admin-key` header and accepts multipart form data with an optional `answerPdf` file (PDF, up to 15 MB).
+- `PUT /api/admin/ictanswer/:slug` — edit a published question; requires the `x-admin-key` header and accepts the same multipart fields. Leave the PDF field empty to keep the current file, or select “Remove current PDF” to detach it.
 
 The existing question seed data is English Contract Act material only. Hindi questions must be added through the Hindi page's form. The subject dropdown uses the same subject list shown on the page. The question number is unique within each language and subject. Run `npm run seed:ict-answers` after deploying the schema change to synchronize the MongoDB indexes and update the existing English seed records.
 
@@ -44,10 +44,12 @@ The existing question seed data is English Contract Act material only. Hindi que
 - `GET /api/blogs/:slug` — one published article.
 - `GET /api/blogs/search?q=ordinance` — up to 10 matching article summaries.
 - `GET /api/admin/blogs` — list posts for the admin panel.
-- `POST /api/admin/blogs` — publish an article.
-- `PUT /api/admin/blogs/:id` — edit an article.
+- `POST /api/admin/blogs` — publish an article; accepts multipart form data with optional `image` and `articlePdf` files.
+- `PUT /api/admin/blogs/:id` — edit an article; accepts the same multipart fields. Leave `articlePdf` empty to keep the current file, or set `removeArticlePdf=true` to detach it.
 - `DELETE /api/admin/blogs/:id` — delete an article.
 
-All admin endpoints require the key in the `x-admin-key` header. The admin editor uses Quill rich text; the backend sanitizes saved article HTML before returning it to readers. Select a JPG, PNG, or WebP cover image from your computer (up to 5 MB); the backend validates it and stores it in `backend/uploads/blog-images`. Unsent article text is automatically saved to the current browser's local storage, so it can be recovered after closing the page or restarting the computer. The selected image file itself must be selected again if the page is closed before publishing.
+All admin endpoints require the key in the `x-admin-key` header. The admin editor uses Quill rich text; the backend sanitizes saved article HTML before returning it to readers. Select a JPG, PNG, or WebP cover image from your computer (up to 5 MB), and optionally attach a PDF (up to 15 MB) to display in the published article's inline viewer. Uploaded files are validated and stored in `backend/uploads/blog-images` and `backend/uploads/blog-pdfs`. Unsent article text is automatically saved to the current browser's local storage, so it can be recovered after closing the page or restarting the computer. Selected image and PDF files must be selected again if the page is closed before publishing.
 
-Uploaded images on Render must be stored on a persistent disk to survive service restarts and redeploys. Without one, files on the service's local filesystem may be removed when the service restarts.
+Uploaded images and PDFs on Render must be stored on a persistent disk to survive service restarts and redeploys. Without one, files on the service's local filesystem may be removed when the service restarts.
+
+Question PDFs are stored in `backend/uploads/question-pdfs` and likewise need persistent disk storage on Render to survive service restarts and redeploys.
