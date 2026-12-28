@@ -140,12 +140,7 @@ function showCurrentPdf(url, name) {
     if (!url) return;
 
     currentPdfMessage.append(document.createTextNode(copy.currentPdf));
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = name || 'PDF';
-    currentPdfMessage.appendChild(link);
+    currentPdfMessage.append(document.createTextNode(name || 'PDF'));
 }
 
 function appendAnswerPdf(answer, container) {
@@ -155,10 +150,11 @@ function appendAnswerPdf(answer, container) {
     section.className = 'midterm-answer-pdf';
     const heading = document.createElement('h4');
     heading.textContent = copy.attachedPdf;
-    const viewer = document.createElement('iframe');
-    viewer.src = `${answer.answerPdfUrl}#toolbar=0&navpanes=0`;
-    viewer.title = answer.answerPdfName || copy.pdfViewerTitle;
-    viewer.loading = 'lazy';
+    const viewer = window.createPdfCanvasViewer(
+        answer.answerPdfUrl,
+        answer.answerPdfName || copy.pdfViewerTitle,
+        language
+    );
     section.append(heading, viewer);
     container.appendChild(section);
 }

@@ -71,12 +71,7 @@ function showArticlePdf(url, name) {
     if (!url) return;
 
     currentArticlePdf.append(document.createTextNode('Current article PDF: '));
-    const link = document.createElement('a');
-    link.href = url;
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    link.textContent = name || 'PDF';
-    currentArticlePdf.appendChild(link);
+    currentArticlePdf.append(document.createTextNode(name || 'PDF'));
 }
 
 function coverPreviewUrl(imageUrl) {
