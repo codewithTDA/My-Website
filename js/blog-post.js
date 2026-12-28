@@ -69,11 +69,10 @@ function appendArticlePdf(post) {
     section.className = 'article-pdf';
     const heading = document.createElement('h2');
     heading.textContent = 'Attached PDF';
-    const viewer = window.createPdfCanvasViewer(
-        post.articlePdfUrl,
-        post.articlePdfName || 'Article PDF viewer',
-        'en'
-    );
+    const viewer = document.createElement('iframe');
+    viewer.src = `${post.articlePdfUrl}#toolbar=0&navpanes=0`;
+    viewer.title = post.articlePdfName || 'Article PDF viewer';
+    viewer.loading = 'lazy';
     section.append(heading, viewer);
     document.getElementById('article-body').appendChild(section);
 }

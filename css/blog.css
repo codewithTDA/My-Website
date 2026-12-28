@@ -141,62 +141,14 @@ button:hover { background: var(--accent-dark); }
 .article-body h2 { margin: 44px 0 16px; font-size: 30px; scroll-margin-top: 20px; }
 .article-pdf { margin-top: 44px; }
 .article-pdf h2 { margin: 0 0 16px; font-size: 26px; }
-.pdf-canvas-viewer {
-    display: flex;
+.article-pdf iframe {
+    display: block;
     width: 100%;
     height: min(72vh, 760px);
     min-height: 360px;
     border: 1px solid var(--line);
     border-radius: 6px;
     background: #f4f1eb;
-    flex-direction: column;
-    overflow: hidden;
-}
-.pdf-canvas-toolbar {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    padding: 8px;
-    border-bottom: 1px solid var(--line);
-    background: #fff;
-}
-.pdf-canvas-toolbar button {
-    min-width: 38px;
-    padding: 7px 10px;
-}
-.pdf-canvas-toolbar button:disabled {
-    opacity: .45;
-    cursor: not-allowed;
-}
-.pdf-canvas-page-label {
-    min-width: 100px;
-    color: var(--muted);
-    font-size: 12px;
-    text-align: center;
-}
-.pdf-canvas-status {
-    flex: 0 0 auto;
-    margin: 0;
-    padding: 5px 10px;
-    color: var(--muted);
-    font-size: 12px;
-    text-align: center;
-}
-.pdf-canvas-stage {
-    display: flex;
-    min-height: 0;
-    flex: 1;
-    justify-content: center;
-    overflow: auto;
-    padding: 12px;
-}
-.pdf-canvas-stage canvas {
-    display: block;
-    max-width: 100%;
-    height: auto;
-    background: #fff;
-    box-shadow: 0 2px 12px #1c28291f;
 }
 .article-pdf-current { margin: -12px 0 0; overflow-wrap: anywhere; }
 .publish-form .remove-article-pdf { display: flex; align-items: center; gap: 8px; font-weight: 400; }
