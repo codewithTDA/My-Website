@@ -115,6 +115,8 @@
 #question-answer-editor { background: #fff; font: 400 16px/1.7 "DM Sans", sans-serif; }
 #question-answer-editor .ql-editor { min-height: 300px; }
 #question-answer-editor .ql-editor.ql-blank::before { color: #647274; font-style: normal; }
+.question-form .html-source-panel { display: grid; gap: 10px; }
+.question-form .html-source-panel > label { margin-top: 0; }
 .optional-label { color: var(--muted); font-weight: 400; }
 .dialog-close { padding: 3px 10px; background: transparent; color: var(--muted); font-size: 25px; }
 .dialog-close:hover { background: var(--soft); color: var(--ink); }

@@ -54,6 +54,14 @@
                 <span class="editor-label">Article content</span>
                 <div id="article-editor" aria-label="Article content editor"></div>
             </div>
+            <details class="html-source-panel">
+                <summary>Paste complete HTML file source (optional)</summary>
+                <label>HTML source
+                    <textarea name="htmlContent" rows="8" maxlength="100000" placeholder="Paste your HTML file source here"></textarea>
+                </label>
+                <p class="field-help">Replaces the rich-text body when provided. It is rendered in isolation; JavaScript and external resources are blocked.</p>
+                <iframe id="article-html-preview" class="html-source-preview" title="Isolated HTML preview" sandbox hidden></iframe>
+            </details>
             <label>
                 Article PDF <span class="field-help">Optional; PDF up to 15 MB</span>
                 <input id="article-pdf-file" name="articlePdf" type="file" accept="application/pdf,.pdf">
@@ -84,6 +92,7 @@
     </footer>
     <script src="js/api-config.js"></script>
     <script src="js/blog-common.js"></script>
+    <script src="js/sandboxed-html.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
     <script src="js/blog-admin.js"></script>
     <script src="js/no-copy.js"></script>

@@ -204,6 +204,20 @@ button:hover { background: var(--accent-dark); }
 .editor-label { font-size: 13px; font-weight: 700; }
 #article-editor { min-height: 300px; background: #fff; font: 400 16px/1.7 "DM Sans", sans-serif; }
 #article-editor .ql-editor { min-height: 300px; }
+.html-source-panel { padding: 14px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+.html-source-panel > summary { cursor: pointer; font-size: 13px; font-weight: 700; }
+.html-source-panel > label { margin-top: 14px; }
+.html-source-panel > .field-help, .html-source-panel > .optional-label { display: block; margin: 8px 0; }
+.html-source-preview, .html-source-content {
+    display: block;
+    width: 100%;
+    min-height: 420px;
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    background: #fff;
+}
+.html-source-preview[hidden] { display: none; }
+.html-source-content { min-height: min(72vh, 760px); }
 .admin-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .secondary-button { border: 1px solid var(--line); background: #fff; color: var(--ink); }
 .secondary-button:hover { background: var(--soft); }

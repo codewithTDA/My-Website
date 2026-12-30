@@ -35,7 +35,17 @@ async function loadAnswer() {
         document.getElementById('question-number').textContent = `QUESTION ${answer.questionNumber}`;
         document.getElementById('question-title').textContent = answer.question;
         document.getElementById('question-summary').textContent = answer.summary;
-        appendAnswerContent(document.getElementById('answer-body'), answer.answer);
+        const pastedHtml = answer.htmlContent ||
+            window.extractEscapedHtmlDocument(answer.answer);
+        if (pastedHtml) {
+            const preview = document.createElement('iframe');
+            preview.className = 'html-source-content';
+            preview.title = 'Isolated HTML answer content';
+            window.setSandboxedHtml(preview, pastedHtml);
+            document.getElementById('answer-body').appendChild(preview);
+        } else {
+            appendAnswerContent(document.getElementById('answer-body'), answer.answer);
+        }
 
         const judgmentResults = document.getElementById('judgment-results');
         answer.landmarkJudgments.forEach((judgment) => {

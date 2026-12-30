@@ -103,7 +103,16 @@ async function loadArticle() {
             cover.alt = post.title;
             cover.hidden = false;
         }
-        appendArticleContent(post.body);
+        if (post.htmlContent) {
+            const preview = document.createElement('iframe');
+            preview.className = 'html-source-content';
+            preview.title = 'Isolated HTML article content';
+            window.setSandboxedHtml(preview, post.htmlContent);
+            document.getElementById('article-body').appendChild(preview);
+            document.querySelector('.toc').hidden = true;
+        } else {
+            appendArticleContent(post.body);
+        }
         appendArticlePdf(post);
         articleElement.hidden = false;
         articleMessage.hidden = true;

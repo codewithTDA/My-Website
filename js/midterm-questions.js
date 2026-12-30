@@ -94,7 +94,10 @@ const questionDeleteMessage = document.getElementById('question-delete-message')
 const subjectSelect = document.getElementById('question-subject-options');
 const currentPdfMessage = document.getElementById('question-pdf-current');
 const removePdfLabel = document.getElementById('question-pdf-remove-wrap');
+const questionHtmlSource = questionForm.elements.namedItem('htmlContent');
+const questionHtmlPreview = document.getElementById('question-html-preview');
 document.getElementById('question-pdf-remove-label').textContent = copy.removePdf;
+const Delta = Quill.import('delta');
 const questionAnswerEditor = new Quill('#question-answer-editor', {
     theme: 'snow',
     placeholder: copy.answerPlaceholder,
@@ -102,10 +105,23 @@ const questionAnswerEditor = new Quill('#question-answer-editor', {
         toolbar: [
             [{ header: [2, 3, false] }],
             ['bold', 'italic', 'underline', 'strike'],
+            [{ color: [] }, { background: [] }],
             [{ list: 'ordered' }],
             ['blockquote', 'link'],
             ['clean']
-        ]
+        ],
+        clipboard: {
+            matchers: [
+                ['[color], [bgcolor]', (node, delta) => {
+                    const formats = {};
+                    if (node.hasAttribute('color')) formats.color = node.getAttribute('color');
+                    if (node.hasAttribute('bgcolor')) formats.background = node.getAttribute('bgcolor');
+                    return Object.keys(formats).length
+                        ? delta.compose(new Delta().retain(delta.length(), formats))
+                        : delta;
+                }]
+            ]
+        }
     }
 });
 questionAnswerEditor.root.setAttribute('aria-label', language === 'hi' ? 'उत्तर' : 'Answer');
@@ -115,6 +131,13 @@ let selectedSubject = '';
 let editingSlug = '';
 let editingQuestion = null;
 let deletingQuestion = null;
+
+function updateQuestionHtmlPreview() {
+    const source = questionHtmlSource.value.trim();
+    questionHtmlPreview.hidden = !source;
+    if (source) window.setSandboxedHtml(questionHtmlPreview, source);
+    else questionHtmlPreview.srcdoc = '';
+}
 
 function appendAnswerParagraphs(container, text) {
     text.split(/\n{2,}/).filter(Boolean).forEach((paragraphText) => {
@@ -201,7 +224,17 @@ async function loadAnswer(question, answerContainer) {
         const heading = document.createElement('h4');
         heading.textContent = copy.answer;
         answerContainer.appendChild(heading);
-        appendAnswerContent(answerContainer, answer.answer);
+        const pastedHtml = answer.htmlContent ||
+            window.extractEscapedHtmlDocument(answer.answer);
+        if (pastedHtml) {
+            const preview = document.createElement('iframe');
+            preview.className = 'html-source-content';
+            preview.title = language === 'hi' ? 'अलग-थलग HTML सामग्री' : 'Isolated HTML content';
+            window.setSandboxedHtml(preview, pastedHtml);
+            answerContainer.appendChild(preview);
+        } else {
+            appendAnswerContent(answerContainer, answer.answer);
+        }
         appendAnswerPdf(answer, answerContainer);
         createJudgments(answer, answerContainer);
         answerContainer.dataset.loaded = 'true';
@@ -256,6 +289,8 @@ function resetFormForNewQuestion() {
     deleteEditedQuestionButton.disabled = false;
     questionForm.elements.question.value = '';
     questionForm.elements.summary.value = '';
+    questionHtmlSource.value = '';
+    updateQuestionHtmlPreview();
     questionForm.elements.answerPdf.value = '';
     showCurrentPdf('', '');
     questionAnswerEditor.setContents([]);
@@ -285,6 +320,8 @@ async function loadQuestionForEditing(question, editButton) {
     questionForm.elements.subject.value = question.subject || 'Indian Contract Act, 1872';
     questionForm.elements.question.value = question.question;
     questionForm.elements.summary.value = question.summary || '';
+    questionHtmlSource.value = '';
+    updateQuestionHtmlPreview();
     questionForm.elements.answerPdf.value = '';
     showCurrentPdf('', '');
     questionAnswerEditor.setContents([]);
@@ -309,7 +346,16 @@ async function loadQuestionForEditing(question, editButton) {
         questionForm.elements.subject.value = answer.subject || question.subject || 'Indian Contract Act, 1872';
         questionForm.elements.question.value = answer.question;
         questionForm.elements.summary.value = answer.summary || '';
-        questionAnswerEditor.root.innerHTML = answer.answer;
+        const pastedHtml = answer.htmlContent ||
+            window.extractEscapedHtmlDocument(answer.answer);
+        if (pastedHtml) {
+            questionAnswerEditor.setText('');
+            questionHtmlSource.value = pastedHtml;
+        } else {
+            questionAnswerEditor.root.innerHTML = answer.answer;
+            questionHtmlSource.value = '';
+        }
+        updateQuestionHtmlPreview();
         showCurrentPdf(answer.answerPdfUrl, answer.answerPdfName);
         questionFormMessage.textContent = '';
         questionFormMessage.removeAttribute('data-state');
@@ -501,10 +547,11 @@ questionForm.addEventListener('submit', async (event) => {
     const adminKey = formData.get('adminKey').trim();
     const subject = formData.get('subject').trim();
     const answer = questionAnswerEditor.root.innerHTML.trim();
+    const htmlContent = questionHtmlSource.value.trim();
     const submitButton = questionForm.querySelector('[type="submit"]');
     const isEditing = Boolean(editingSlug);
     let saved = false;
-    if (!questionAnswerEditor.getText().trim()) {
+    if (!questionAnswerEditor.getText().trim() && !htmlContent) {
         questionFormMessage.textContent = copy.answerRequired;
         questionFormMessage.dataset.state = 'error';
         return;
@@ -519,6 +566,7 @@ questionForm.addEventListener('submit', async (event) => {
     if (answerPdf) formData.append('answerPdf', answerPdf);
     formData.set('language', language);
     formData.set('answer', answer);
+    formData.set('htmlContent', htmlContent);
     formData.set(
         'removeAnswerPdf',
         questionForm.elements.removeAnswerPdf.checked ? 'true' : 'false'
@@ -552,6 +600,8 @@ questionForm.addEventListener('submit', async (event) => {
         } else {
             questionForm.elements.question.value = '';
             questionForm.elements.summary.value = '';
+            questionHtmlSource.value = '';
+            updateQuestionHtmlPreview();
             questionForm.elements.answerPdf.value = '';
             showCurrentPdf('', '');
             questionAnswerEditor.setContents([]);
@@ -568,4 +618,5 @@ questionForm.addEventListener('submit', async (event) => {
     }
 });
 
+questionHtmlSource.addEventListener('input', updateQuestionHtmlPreview);
 loadQuestions();

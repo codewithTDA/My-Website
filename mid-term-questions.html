@@ -53,6 +53,14 @@
                 <span id="question-answer-label" class="editor-label">Answer</span>
                 <div id="question-answer-editor" aria-labelledby="question-answer-label"></div>
             </div>
+            <details class="html-source-panel">
+                <summary>Paste complete HTML file source (optional)</summary>
+                <label>HTML source
+                    <textarea name="htmlContent" rows="8" maxlength="40000" placeholder="Paste your HTML file source here"></textarea>
+                </label>
+                <p class="optional-label">Replaces the rich-text answer when provided. JavaScript and external resources are blocked.</p>
+                <iframe id="question-html-preview" class="html-source-preview" title="Isolated HTML preview" sandbox hidden></iframe>
+            </details>
             <label>
                 Answer PDF <span class="optional-label">(optional, PDF up to 15 MB)</span>
                 <input name="answerPdf" type="file" accept="application/pdf,.pdf">
@@ -120,6 +128,7 @@
     </footer>
     <script src="js/api-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="js/sandboxed-html.js"></script>
     <script src="js/midterm-questions.js"></script>
     <script src="js/no-copy.js"></script>
 </body>

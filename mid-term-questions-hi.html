@@ -53,6 +53,14 @@
                 <span id="question-answer-label" class="editor-label">उत्तर</span>
                 <div id="question-answer-editor" aria-labelledby="question-answer-label"></div>
             </div>
+            <details class="html-source-panel">
+                <summary>पूरी HTML फ़ाइल का स्रोत पेस्ट करें (वैकल्पिक)</summary>
+                <label>HTML स्रोत
+                    <textarea name="htmlContent" rows="8" maxlength="40000" placeholder="यहाँ HTML फ़ाइल का स्रोत पेस्ट करें"></textarea>
+                </label>
+                <p class="optional-label">स्रोत देने पर यह रिच-टेक्स्ट उत्तर की जगह दिखेगा। JavaScript और बाहरी संसाधन ब्लॉक हैं।</p>
+                <iframe id="question-html-preview" class="html-source-preview" title="अलग-थलग HTML प्रीव्यू" sandbox hidden></iframe>
+            </details>
             <label>
                 उत्तर का PDF <span class="optional-label">(वैकल्पिक, अधिकतम 15 MB)</span>
                 <input name="answerPdf" type="file" accept="application/pdf,.pdf">
@@ -120,6 +128,7 @@
     </footer>
     <script src="js/api-config.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+    <script src="js/sandboxed-html.js"></script>
     <script src="js/midterm-questions.js"></script>
     <script src="js/no-copy.js"></script>
 </body>
