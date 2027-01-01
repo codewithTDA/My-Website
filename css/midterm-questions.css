@@ -73,15 +73,20 @@
     border-radius: 0;
     background: #fff;
 }
-.midterm-question.is-fullscreen summary { gap: 4px 8px; padding: 6px 8px; }
+.midterm-question.is-fullscreen summary { gap: 1px 6px; padding: 2px 6px; }
+.midterm-question.is-fullscreen summary::after { font-size: 16px; }
+.midterm-question.is-fullscreen .midterm-question-number { font-size: 9px; }
+.midterm-question.is-fullscreen summary h3 { font-size: 16px; }
+.midterm-question.is-fullscreen .midterm-question-summary { font-size: 11px; }
 .midterm-question.is-fullscreen > details { overflow: visible; }
 .midterm-question.is-fullscreen .question-view-actions {
     position: sticky;
     top: 0;
     z-index: 1;
-    padding: 3px 8px;
+    padding: 0 6px;
     border-bottom: 1px solid var(--line);
 }
+.midterm-question.is-fullscreen .question-fullscreen-button { padding: 2px 6px; font-size: 10px; }
 .midterm-question.is-fullscreen .midterm-answer { margin: 0; padding: 6px 8px 8px; }
 .midterm-question.is-fullscreen .midterm-answer > h4:first-child { margin-top: 4px; }
 .midterm-question.is-fullscreen .midterm-answer-pdf { margin-top: 12px; }
@@ -159,8 +164,10 @@ body.question-fullscreen-open { overflow: hidden; }
 @media (max-width: 760px) {
     .midterm-question summary { padding: 18px; }
     .midterm-answer { padding: 18px; }
-    .midterm-question.is-fullscreen summary { padding: 4px 5px; }
-    .midterm-question.is-fullscreen .question-view-actions { padding: 2px 5px; }
+    .midterm-question.is-fullscreen summary { gap: 0 5px; padding: 1px 3px; }
+    .midterm-question.is-fullscreen summary h3 { font-size: 13px; }
+    .midterm-question.is-fullscreen .midterm-question-summary { font-size: 10px; }
+    .midterm-question.is-fullscreen .question-view-actions { padding: 0 3px; }
     .midterm-question.is-fullscreen .midterm-answer { padding: 4px 5px 6px; }
     .midterm-question summary h3 { font-size: 18px; }
     .question-form { padding: 24px; }
