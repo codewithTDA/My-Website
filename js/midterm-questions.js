@@ -6,6 +6,8 @@ const copy = language === 'hi'
         noSubjectQuestions: 'इस विषय के लिए अभी कोई प्रश्न प्रकाशित नहीं है।',
         question: 'प्रश्न',
         answer: 'उत्तर',
+        enterFullscreen: 'पूरी स्क्रीन खोलें',
+        exitFullscreen: 'पूरी स्क्रीन से बाहर आएँ',
         attachedPdf: 'संलग्न PDF',
         currentPdf: 'मौजूदा PDF: ',
         removePdf: 'मौजूदा PDF हटाएँ',
@@ -45,6 +47,8 @@ const copy = language === 'hi'
         noSubjectQuestions: 'No questions have been published for this subject yet.',
         question: 'QUESTION',
         answer: 'Answer',
+        enterFullscreen: 'Open full screen',
+        exitFullscreen: 'Exit full screen',
         attachedPdf: 'Attached PDF',
         currentPdf: 'Current PDF: ',
         removePdf: 'Remove current PDF',
@@ -261,6 +265,29 @@ function renderQuestion(question) {
     summary.textContent = question.summary;
     questionHeader.append(number, title, summary);
 
+    const viewActions = document.createElement('div');
+    viewActions.className = 'question-view-actions';
+    const fullscreenButton = document.createElement('button');
+    fullscreenButton.type = 'button';
+    fullscreenButton.className = 'question-fullscreen-button';
+    fullscreenButton.textContent = copy.enterFullscreen;
+    fullscreenButton.setAttribute('aria-pressed', 'false');
+    fullscreenButton.addEventListener('click', () => {
+        const entering = !item.classList.contains('is-fullscreen');
+        if (entering) {
+            document.querySelectorAll('.midterm-question.is-fullscreen').forEach((activeItem) => {
+                activeItem.classList.remove('is-fullscreen');
+                activeItem.querySelector('.question-fullscreen-button').textContent = copy.enterFullscreen;
+                activeItem.querySelector('.question-fullscreen-button').setAttribute('aria-pressed', 'false');
+            });
+        }
+        item.classList.toggle('is-fullscreen', entering);
+        fullscreenButton.textContent = entering ? copy.exitFullscreen : copy.enterFullscreen;
+        fullscreenButton.setAttribute('aria-pressed', String(entering));
+        document.body.classList.toggle('question-fullscreen-open', entering);
+    });
+    viewActions.appendChild(fullscreenButton);
+
     const actions = document.createElement('div');
     actions.className = 'question-actions';
     const editButton = document.createElement('button');
@@ -272,15 +299,34 @@ function renderQuestion(question) {
 
     const answerContainer = document.createElement('div');
     answerContainer.className = 'midterm-answer';
-    details.append(questionHeader, answerContainer);
+    details.append(questionHeader, viewActions, answerContainer);
     item.append(details, actions);
     details.addEventListener('toggle', () => {
+        if (!details.open && item.classList.contains('is-fullscreen')) {
+            item.classList.remove('is-fullscreen');
+            fullscreenButton.textContent = copy.enterFullscreen;
+            fullscreenButton.setAttribute('aria-pressed', 'false');
+            document.body.classList.remove('question-fullscreen-open');
+        }
         if (details.open && answerContainer.dataset.loaded !== 'true') {
             loadAnswer(question, answerContainer);
         }
     });
     results.appendChild(item);
 }
+
+document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape') return;
+
+    const fullscreenItem = document.querySelector('.midterm-question.is-fullscreen');
+    if (!fullscreenItem) return;
+
+    fullscreenItem.classList.remove('is-fullscreen');
+    const fullscreenButton = fullscreenItem.querySelector('.question-fullscreen-button');
+    fullscreenButton.textContent = copy.enterFullscreen;
+    fullscreenButton.setAttribute('aria-pressed', 'false');
+    document.body.classList.remove('question-fullscreen-open');
+});
 
 function resetFormForNewQuestion() {
     editingSlug = '';
